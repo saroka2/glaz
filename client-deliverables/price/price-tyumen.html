@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Прайс — Точка взгляда · Тюмень</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --void: #07080a;
+        --graphite: #16181d;
+        --pearl: #e8eaee;
+        --mist: #9aa0ab;
+        --hairline: rgba(232, 234, 238, 0.14);
+        --amber: #c48a4a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--void);
+        color: var(--pearl);
+        font-family: Manrope, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0 auto;
+        padding: 14mm 16mm 16mm;
+        background:
+          radial-gradient(120% 70% at 100% 0%, rgba(196, 138, 74, 0.08), transparent 55%),
+          radial-gradient(90% 50% at 0% 100%, rgba(154, 160, 171, 0.06), transparent 50%),
+          var(--void);
+        position: relative;
+      }
+
+      .page + .page {
+        margin-top: 8mm;
+      }
+
+      .display {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+      }
+
+      header.mast {
+        display: grid;
+        grid-template-columns: 64px 1fr auto;
+        gap: 18px;
+        align-items: center;
+        padding-bottom: 12mm;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .mark {
+        width: 64px;
+        height: 64px;
+        display: block;
+      }
+
+      .brand-name {
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--pearl);
+        font-weight: 500;
+      }
+
+      .brand-sub {
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--mist);
+        line-height: 1.45;
+        max-width: 38ch;
+      }
+
+      .city-badge {
+        text-align: right;
+        font-size: 11px;
+        color: var(--mist);
+        line-height: 1.5;
+      }
+
+      .city-badge strong {
+        display: block;
+        color: var(--pearl);
+        font-weight: 500;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+      }
+
+      .hero {
+        padding: 11mm 0 8mm;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: 42px;
+        max-width: 14ch;
+      }
+
+      .hero p {
+        margin: 10px 0 0;
+        color: var(--mist);
+        font-size: 13px;
+        max-width: 48ch;
+        line-height: 1.55;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8mm;
+      }
+
+      section.block {
+        break-inside: avoid;
+      }
+
+      section.block h2 {
+        margin: 0 0 4mm;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 22px;
+        font-weight: 500;
+        color: var(--pearl);
+      }
+
+      section.block .note {
+        margin: -2mm 0 3.5mm;
+        font-size: 11px;
+        color: var(--mist);
+        line-height: 1.45;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        text-align: left;
+        vertical-align: baseline;
+        padding: 2.4mm 0;
+        border-bottom: 1px solid var(--hairline);
+        font-size: 12px;
+      }
+
+      th {
+        color: var(--mist);
+        font-weight: 500;
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding-top: 0;
+      }
+
+      td.name {
+        color: var(--pearl);
+        padding-right: 4mm;
+        width: 68%;
+      }
+
+      td.meta {
+        color: var(--mist);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      td.price {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--pearl);
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .full {
+        margin-top: 8mm;
+      }
+
+      footer.foot {
+        margin-top: 10mm;
+        padding-top: 5mm;
+        border-top: 1px solid var(--hairline);
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        font-size: 11px;
+        color: var(--mist);
+        line-height: 1.5;
+      }
+
+      footer.foot strong {
+        color: var(--pearl);
+        font-weight: 500;
+      }
+
+      .accent-line {
+        width: 28px;
+        height: 1px;
+        background: color-mix(in srgb, var(--amber) 85%, var(--pearl));
+        margin: 0 0 4mm;
+      }
+
+      @media print {
+        @page {
+          size: A4;
+          margin: 0;
+        }
+
+        html,
+        body {
+          background: var(--void);
+        }
+
+        .page {
+          width: 210mm;
+          min-height: 297mm;
+          margin: 0;
+          page-break-after: always;
+          break-after: page;
+        }
+
+        .page:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+      }
+
+      @media screen {
+        body {
+          padding: 24px 0 48px;
+          background: #050607;
+        }
+
+        .page {
+          box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- PAGE 1 -->
+    <article class="page">
+      <header class="mast">
+        <img class="mark" src="../logos/mark/logo-mark-256.png" alt="Точка взгляда" />
+        <div>
+          <div class="brand-name">Точка взгляда</div>
+          <div class="brand-sub">
+            Макрофотография радужки. Каждый взгляд — отдельная вселенная.
+          </div>
+        </div>
+        <div class="city-badge">
+          <strong>Тюмень</strong>
+          Прайс-лист<br />
+          2026
+        </div>
+      </header>
+
+      <div class="hero">
+        <div class="accent-line" aria-hidden="true"></div>
+        <h1 class="display">Прайс на съёмку и печать</h1>
+        <p>
+          Цены актуальны для филиала в Тюмени. Запись подтверждается
+          администратором после заявки.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <section class="block">
+          <h2>Индивидуальное фото</h2>
+          <p class="note">Одна радужка, печать в комплекте</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Формат</th>
+                <th></th>
+                <th>Цена</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="name">A6</td>
+                <td class="meta"></td>
+                <td class="price">700 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">A5</td>
+                <td class="meta"></td>
+                <td class="price">800 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">A4</td>
+                <td class="meta"></td>
+                <td class="price">900 ₽</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="block">
+          <h2>Парное фото</h2>
+          <p class="note">Две радужки в одной работе</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Формат</th>
+                <th></th>
+                <th>Цена</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="name">A6</td>
+                <td class="meta"></td>
+                <td class="price">1 000 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">A5</td>
+                <td class="meta"></td>
+                <td class="price">1 100 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">A4</td>
+                <td class="meta"></td>
+                <td class="price">1 300 ₽</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="block">
+          <h2>Семейное · 3 радужки</h2>
+          <p class="note">Три взгляда в одной композиции</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Формат</th>
+                <th></th>
+                <th>Цена</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="name">A6</td>
+                <td class="meta"></td>
+                <td class="price">1 300 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">A5</td>
+                <td class="meta"></td>
+                <td class="price">1 400 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">A4</td>
+                <td class="meta"></td>
+                <td class="price">1 700 ₽</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="block">
+          <h2>Семейное · 4 радужки</h2>
+          <p class="note">Четыре радужки</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Формат</th>
+                <th></th>
+                <th>Цена</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="name">A6</td>
+                <td class="meta"></td>
+                <td class="price">1 600 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">A5</td>
+                <td class="meta"></td>
+                <td class="price">1 700 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">A4</td>
+                <td class="meta"></td>
+                <td class="price">2 100 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">Крупный формат</td>
+                <td class="meta"></td>
+                <td class="price">2 500 ₽</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <section class="block full">
+        <h2>Полароид и дополнения</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Позиция</th>
+              <th>Детали</th>
+              <th>Цена</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="name">Полароид · 2 фото</td>
+              <td class="meta">7,5 × 10 см</td>
+              <td class="price">1 000 ₽</td>
+            </tr>
+            <tr>
+              <td class="name">Рамка для фото · A6</td>
+              <td class="meta">A6</td>
+              <td class="price">350 ₽</td>
+            </tr>
+            <tr>
+              <td class="name">Рамка для фото · A5</td>
+              <td class="meta">A5</td>
+              <td class="price">400 ₽</td>
+            </tr>
+            <tr>
+              <td class="name">Рамка для фото · A4</td>
+              <td class="meta">A4</td>
+              <td class="price">450 ₽</td>
+            </tr>
+            <tr>
+              <td class="name">Электронная версия фото</td>
+              <td class="meta">почта / мессенджер</td>
+              <td class="price">200 ₽</td>
+            </tr>
+            <tr>
+              <td class="name">Дизайн</td>
+              <td class="meta">оформление работы</td>
+              <td class="price">500 ₽</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="foot">
+        <div>
+          <strong>Точка взгляда</strong><br />
+          Тюмень · студия макрофотографии радужки
+        </div>
+        <div style="text-align: right">
+          Страница 1 из 2<br />
+          Цены могут уточняться администратором
+        </div>
+      </footer>
+    </article>
+
+    <!-- PAGE 2 -->
+    <article class="page">
+      <header class="mast">
+        <img class="mark" src="../logos/mark/logo-mark-256.png" alt="Точка взгляда" />
+        <div>
+          <div class="brand-name">Точка взгляда</div>
+          <div class="brand-sub">Сувениры, глянец и печать документов</div>
+        </div>
+        <div class="city-badge">
+          <strong>Тюмень</strong>
+          Прайс-лист<br />
+          2026
+        </div>
+      </header>
+
+      <div class="hero" style="padding-top: 9mm; padding-bottom: 7mm">
+        <div class="accent-line" aria-hidden="true"></div>
+        <h1 class="display" style="font-size: 36px">Дополнительно</h1>
+        <p>
+          Сувениры — при наличии индивидуального фото радужки. Для печати
+          документов принимаем файлы с любых носителей.
+        </p>
+      </div>
+
+      <section class="block">
+        <h2>Сувениры</h2>
+        <p class="note">Нужно индивидуальное фото радужки</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Позиция</th>
+              <th></th>
+              <th>Цена</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="name">Брелок</td>
+              <td class="meta"></td>
+              <td class="price">700 ₽</td>
+            </tr>
+            <tr>
+              <td class="name">Кулон</td>
+              <td class="meta"></td>
+              <td class="price">700 ₽</td>
+            </tr>
+            <tr>
+              <td class="name">Квадратный стикер</td>
+              <td class="meta"></td>
+              <td class="price">400 ₽</td>
+            </tr>
+            <tr>
+              <td class="name">Круглый стикер</td>
+              <td class="meta"></td>
+              <td class="price">300 ₽</td>
+            </tr>
+            <tr>
+              <td class="name">Магнит</td>
+              <td class="meta"></td>
+              <td class="price">700 ₽</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="grid-2" style="margin-top: 8mm">
+        <section class="block">
+          <h2>Фотопечать на глянце</h2>
+          <p class="note">От 5 шт. — скидка (см. примечание)</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Формат</th>
+                <th>Размер</th>
+                <th>Цена</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="name">A6</td>
+                <td class="meta">10 × 15</td>
+                <td class="price">40 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">A5</td>
+                <td class="meta">15 × 21</td>
+                <td class="price">50 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">A4</td>
+                <td class="meta">21 × 29,7</td>
+                <td class="price">60 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">A3</td>
+                <td class="meta">29,7 × 42</td>
+                <td class="price">70 ₽</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="note" style="margin-top: 3mm">
+            От 5 шт.: A6 — 35 ₽ · A5 — 45 ₽ · A4 — 55 ₽ · A3 — 65 ₽
+          </p>
+        </section>
+
+        <section class="block">
+          <h2>Документы и ламинация</h2>
+          <p class="note">Печать с любых носителей</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Позиция</th>
+                <th></th>
+                <th>Цена</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="name">Печать A4 · ч/б</td>
+                <td class="meta">от 5 стр. — 10 ₽</td>
+                <td class="price">15 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">Печать A4 · цвет</td>
+                <td class="meta">от 5 стр. — 25 ₽</td>
+                <td class="price">30 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">Ламинация · A6</td>
+                <td class="meta"></td>
+                <td class="price">150 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">Ламинация · A5</td>
+                <td class="meta"></td>
+                <td class="price">200 ₽</td>
+              </tr>
+              <tr>
+                <td class="name">Ламинация · A4</td>
+                <td class="meta"></td>
+                <td class="price">300 ₽</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <section class="block full">
+        <h2>Как записаться</h2>
+        <p class="note" style="margin-bottom: 0; max-width: 62ch; font-size: 12px; color: var(--pearl); line-height: 1.55">
+          Оставьте заявку на сайте или свяжитесь с администратором. Это заявка,
+          а не мгновенное бронирование — дату и время подтвердим после разговора.
+        </p>
+      </section>
+
+      <footer class="foot">
+        <div>
+          <strong>Точка взгляда</strong><br />
+          Тюмень · студия макрофотографии радужки
+        </div>
+        <div style="text-align: right">
+          Страница 2 из 2<br />
+          Екатеринбург — цены по запросу
+        </div>
+      </footer>
+    </article>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+"use client";
+
+import { motion } from "motion/react";
+import { useCity } from "@/context/CityContext";
+import type { CityId } from "@/lib/types";
+
+export function CitySwitcher({
+  className = "",
+  fullWidth = false,
+}: {
+  className?: string;
+  fullWidth?: boolean;
+}) {
+  const { cityId, cities, setCityId } = useCity();
+  const index = Math.max(
+    0,
+    cities.findIndex((c) => c.city_id === cityId),
+  );
+
+  return (
+    <div
+      className={`relative grid grid-cols-2 rounded-full bg-white/5 p-1 ring-1 ring-[var(--hairline)] ${
+        fullWidth ? "w-full" : "inline-grid"
+      } ${className}`}
+      role="tablist"
+      aria-label="Выбор города"
+    >
+      <motion.span
+        className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-full bg-pearl/95 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+        animate={{ x: index === 0 ? 0 : "100%" }}
+        transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+        style={{ width: "calc(50% - 4px)" }}
+        aria-hidden
+      />
+      {cities.map((city) => {
+        const active = city.city_id === cityId;
+        return (
+          <button
+            key={city.city_id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            className={`relative z-10 min-h-11 rounded-full px-3 py-2 text-xs sm:text-sm transition-colors duration-200 ease-[var(--ease-out)] focus-ring pressable ${
+              active ? "btn-solid-text" : "text-mist chip-idle"
+            }`}
+            onClick={() => setCityId(city.city_id as CityId, true)}
+          >
+            {city.city_name}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
