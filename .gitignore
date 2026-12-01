@@ -20,10 +20,12 @@
 **/.DS_Store
 **/Thumbs.db
 
-# large / local-only media
+# large / local-only media (site hero/concept videos are tracked)
 *.mp4
 *.mov
 *.avi
+!website/public/videos/*.mp4
+!website/public/videos/*.mov
 
 # vendor skill dumps (not part of the product)
 agent-skills-main/
