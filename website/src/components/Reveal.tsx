@@ -28,10 +28,19 @@ type RevealProps = {
   as?: ElementType;
 } & Omit<ComponentPropsWithoutRef<"div">, "children" | "className">;
 
+function inEnterZone(el: HTMLElement) {
+  const rect = el.getBoundingClientRect();
+  const vh = window.innerHeight || 1;
+  return rect.top < vh * 0.9 && rect.bottom > vh * 0.12;
+}
+
 /**
  * Scroll reveal — transform + opacity only.
  * Purpose: spatial continuity while scrolling (marketing).
  * Down → enter from below / exit up; up → enter from above / exit down.
+ *
+ * Prod fix: after hydration/layout, refresh ScrollTrigger and force-show
+ * anything already in the viewport (otherwise opacity stays 0 on Vercel).
  */
 export function Reveal({
   children,
@@ -48,24 +57,11 @@ export function Reveal({
     if (!el) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let syncTimer = 0;
 
     const ctx = gsap.context(() => {
       if (reduced) {
-        gsap.fromTo(
-          el,
-          { opacity: 0 },
-          {
-            opacity: 1,
-            duration: 0.2,
-            delay,
-            ease: EASE,
-            scrollTrigger: {
-              trigger: el,
-              start: "top 92%",
-              once: true,
-            },
-          },
-        );
+        gsap.set(el, { opacity: 1, y: 0, clearProps: "transform" });
         return;
       }
 
@@ -79,12 +75,16 @@ export function Reveal({
             duration: 0.5,
             delay,
             ease: EASE,
+            immediateRender: false,
             scrollTrigger: {
               trigger: el,
               start: "top 88%",
               once: true,
+              invalidateOnRefresh: true,
             },
-            clearProps: "transform",
+            onComplete: () => {
+              gsap.set(el, { clearProps: "transform" });
+            },
           },
         );
         return;
@@ -121,6 +121,7 @@ export function Reveal({
         trigger: el,
         start: "top 90%",
         end: "bottom 12%",
+        invalidateOnRefresh: true,
         onEnter: () => show(TRAVEL),
         onLeave: () => hide(-TRAVEL),
         onEnterBack: () => show(-TRAVEL),
@@ -128,7 +129,23 @@ export function Reveal({
       });
     }, el);
 
-    return () => ctx.revert();
+    const sync = () => {
+      ScrollTrigger.refresh();
+      if (reduced) return;
+      if (mode === "directional" && inEnterZone(el)) {
+        gsap.set(el, { opacity: 1, y: 0 });
+      }
+    };
+
+    requestAnimationFrame(sync);
+    window.addEventListener("load", sync, { once: true });
+    syncTimer = window.setTimeout(sync, 450);
+
+    return () => {
+      window.clearTimeout(syncTimer);
+      window.removeEventListener("load", sync);
+      ctx.revert();
+    };
   }, [mode, delay]);
 
   return (

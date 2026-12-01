@@ -108,22 +108,20 @@ img {
   display: block;
 }
 
-/* Scroll reveal — opacity + translateY only (composite). GSAP drives motion. */
+/* Scroll reveal — opacity only in CSS; transform is owned by GSAP (avoids clearProps fight). */
 .scroll-reveal {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-reveal {
-    transform: none;
+    opacity: 1;
   }
 }
 
 @media (scripting: none) {
   .scroll-reveal {
     opacity: 1;
-    transform: none;
   }
 }
 
