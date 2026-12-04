@@ -39,17 +39,19 @@ export const cities: City[] = [
   {
     city_id: "ekb",
     city_name: "Екатеринбург",
-    address: "Адрес студии — по запросу у администратора",
-    phone: "Телефон — уточнит администратор",
+    address: "ТРЦ Мега, ул. Металлургов, 87, напротив Ашана",
+    phone: "+7 904 616-37-47",
     email: "vzglyadtvoi@yandex.ru",
-    working_hours: "График — уточнит администратор",
-    latitude: 56.8136,
-    longitude: 60.5465,
-    map_url: "",
-    two_gis_url: "",
+    working_hours: "10:00–22:00",
+    latitude: 56.823622,
+    longitude: 60.505428,
+    map_url: "https://yandex.ru/maps/?rtext=~56.823622,60.505428",
+    two_gis_url:
+      "https://2gis.ru/ekaterinburg/search/%D0%9C%D0%B5%D0%B3%D0%B0%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%9C%D0%B5%D1%82%D0%B0%D0%BB%D0%BB%D1%83%D1%80%D0%B3%D0%BE%D0%B2%2C%2087",
     two_gis_widget: "",
-    messenger_telegram: "",
-    messenger_whatsapp: "",
+    messenger_telegram: "https://t.me/+79046163747",
+    messenger_whatsapp: "https://wa.me/79046163747",
+    messenger_max: "",
     studio_photo: "/images/branches/ekb-mega-v2.jpg",
     is_active: true,
   },
@@ -59,15 +61,16 @@ export const cities: City[] = [
     address: "ТРЦ Сити Молл, ул. Тимофея Чаркова, 60, 2 этаж",
     phone: "+7 996 321-30-35",
     email: "vzglyadtvoi@yandex.ru",
-    working_hours: "ежедневно с 10:00 (уточняйте в 2ГИС)",
+    working_hours: "10:00–22:00",
     latitude: 57.175447,
     longitude: 65.655572,
     map_url: "https://2gis.ru/tyumen/firm/70000001116470096",
     two_gis_url: "https://2gis.ru/tyumen/firm/70000001116470096",
     two_gis_widget: "",
-    messenger_telegram: "",
+    messenger_telegram: "https://t.me/+79963213035",
     messenger_whatsapp: "https://wa.me/79963213035",
-    studio_photo: "/images/branches/tyumen-studio.webp",
+    messenger_max: "",
+    studio_photo: "/images/branches/studio-kiosk.webp",
     is_active: true,
   },
 ];
@@ -75,30 +78,32 @@ export const cities: City[] = [
 export const homepage: HomepageContent = {
   hero_title: "Твоя вселенная\nв твоих глазах",
   hero_subtitle: "Каждый взгляд уникален. Мы помогаем увидеть это.",
-  hero_image: "/images/eyes/hero/eye-04.webp",
+  hero_image: "/images/eyes/hero/eye-41.webp",
   hero_cta: "Записаться",
   final_cta_title: "Открой свою вселенную",
   final_cta_button: "Записаться на съёмку",
 };
 
-export const gallery: GalleryItem[] = rows.map((item) => ({
-  id: item.id,
-  title: item.title,
-  category: item.category,
-  city_id: "all",
-  image_url: item.src,
-  thumbnail_url: item.thumb,
-  width: item.width,
-  height: item.height,
-  sort_order: item.sort_order,
-  is_active: item.is_active,
-  placement: item.placement ?? (item.category === "info" ? "info" : "gallery"),
-  ...(item.video_url ? { video_url: item.video_url } : {}),
-  ...(item.video_start_delay_ms != null
-    ? { video_start_delay_ms: item.video_start_delay_ms }
-    : {}),
-  ...(item.carousel_ids?.length ? { carousel_ids: item.carousel_ids } : {}),
-}));
+export const gallery: GalleryItem[] = [...rows]
+  .map((item) => ({
+    id: item.id,
+    title: item.title,
+    category: item.category,
+    city_id: "all" as const,
+    image_url: item.src,
+    thumbnail_url: item.thumb,
+    width: item.width,
+    height: item.height,
+    sort_order: item.sort_order,
+    is_active: item.is_active,
+    placement: item.placement ?? (item.category === "info" ? "info" : "gallery"),
+    ...(item.video_url ? { video_url: item.video_url } : {}),
+    ...(item.video_start_delay_ms != null
+      ? { video_start_delay_ms: item.video_start_delay_ms }
+      : {}),
+    ...(item.carousel_ids?.length ? { carousel_ids: item.carousel_ids } : {}),
+  }))
+  .sort((a, b) => a.sort_order - b.sort_order);
 
 /**
  * ЕКБ: цены пока по запросу.
@@ -452,7 +457,7 @@ export const products: ProductItem[] = [
     name: "Рамка для фото · A4",
     category: "addon",
     description: "Рамка под формат A4.",
-    image_url: "/images/products/card-frame-a4.webp",
+    image_url: "/images/products/card-frame-lifestyle.webp",
     price: 450,
     dimensions: "A4",
     is_active: true,
@@ -500,7 +505,7 @@ export const products: ProductItem[] = [
     name: "Кулон",
     category: "souvenir",
     description: "Кулон с вашей радужкой. Нужно индивидуальное фото.",
-    image_url: byId("eye-10").src,
+    image_url: "/images/products/card-pendant-blue.webp",
     price: 700,
     dimensions: "",
     is_active: true,
@@ -694,7 +699,7 @@ export const products: ProductItem[] = [
     name: "Рамка для фото · A4",
     category: "addon",
     description: "Рамка под формат A4.",
-    image_url: "/images/products/card-frame-a4.webp",
+    image_url: "/images/products/card-frame-lifestyle.webp",
     price: 450,
     dimensions: "A4",
     is_active: true,
@@ -744,7 +749,7 @@ export const products: ProductItem[] = [
     name: "Кулон",
     category: "souvenir",
     description: "Кулон с вашей радужкой. Нужно индивидуальное фото.",
-    image_url: byId("eye-10").src,
+    image_url: "/images/products/card-pendant-blue.webp",
     price: 700,
     dimensions: "",
     is_active: true,
@@ -905,10 +910,11 @@ export const certificates: CertificateItem[] = [
     id: "cert-individual",
     city_id: "all",
     name: "Сертификат — индивидуальная съёмка",
-    description: "Подарочный сертификат на индивидуальную макросъёмку радужки.",
+    description:
+      "Готовый подарок на индивидуальную макросъёмку радужки — для одного взгляда.",
     image_url: "/images/products/cert-individual.webp",
     price: null,
-    format: "Электронный / печатный — формат подтвердит администратор",
+    format: "Электронный или печатный — формат подтвердит администратор",
     is_active: true,
     sort_order: 1,
   },
@@ -916,10 +922,11 @@ export const certificates: CertificateItem[] = [
     id: "cert-pair",
     city_id: "all",
     name: "Сертификат — парная съёмка",
-    description: "Подарок для двоих: парная композиция взглядов.",
+    description:
+      "Готовый подарок для двоих: парная композиция взглядов в одном кадре.",
     image_url: "/images/products/cert-pair.webp",
     price: null,
-    format: "Электронный / печатный — формат подтвердит администратор",
+    format: "Электронный или печатный — формат подтвердит администратор",
     is_active: true,
     sort_order: 2,
   },
@@ -994,7 +1001,7 @@ export const faq: FaqItem[] = [
     id: "faq-5",
     question: "Когда будет готова печать?",
     answer:
-      "Срок печати и выдачи зависит от формата и загрузки студии — точную дату подтвердит администратор. [Срок от заказчика — уточнить]",
+      "Срок печати и выдачи зависит от формата и загрузки студии — точную дату подтвердит администратор.",
     sort_order: 5,
     is_active: true,
   },
@@ -1002,7 +1009,7 @@ export const faq: FaqItem[] = [
     id: "faq-6",
     question: "Что входит в цену съёмки?",
     answer:
-      "В Тюмени в стоимость съёмки обычно входит печать выбранного формата. Дополнения — рамка, полароид, сувениры, электронная версия — отдельно. В Екатеринбурге актуальные цены уточнит администратор.",
+      "В Тюмени в стоимость съёмки обычно входит печать выбранного формата; дополнения — рамка, полароид, сувениры, электронная версия — отдельно. В Екатеринбурге актуальные цены уточнит администратор.",
     sort_order: 6,
     is_active: true,
   },
@@ -1024,7 +1031,7 @@ export const reviewsConfig: ReviewsConfig[] = [
 ];
 
 export const settings = {
-  outbound_shooting_enabled: false,
+  outbound_shooting_enabled: true,
   default_city: "ekb" as const,
   admin_email: "",
   yandex_metrika_id: "",

@@ -10,10 +10,45 @@ import {
   type SetStateAction,
   type TouchEvent,
 } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { GalleryItem } from "@/lib/types";
+import { useCity } from "@/context/CityContext";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
+
+/** Titles that are file/eye placeholders — never as visible captions. */
+function isTechnicalTitle(title: string) {
+  const t = title.trim();
+  return (
+    /^радужка\s*\d+/i.test(t) ||
+    /^eye[-_\s]?\d+/i.test(t) ||
+    /^img[-_\s]?\d+/i.test(t)
+  );
+}
+
+function coverAlt(item: GalleryItem) {
+  if (!item.title || isTechnicalTitle(item.title)) {
+    return "Информационный слайд студии";
+  }
+  return item.title;
+}
+
+const PRICE_CARD_ID = "info-price-includes";
+
+const PRICE_COPY = {
+  tyumen: {
+    lead: "В Тюмени в стоимость съёмки обычно входит печать выбранного формата.",
+    extras:
+      "Дополнения — рамка, полароид, сувениры, электронная версия — оплачиваются отдельно.",
+    note: null as string | null,
+  },
+  ekb: {
+    lead: "В Екатеринбурге в стоимость съёмки обычно входит печать выбранного формата.",
+    extras:
+      "Дополнения — рамка, полароид, сувениры, электронная версия — оплачиваются отдельно.",
+    note: null as string | null,
+  },
+} as const;
 
 /**
  * Fixed editorial rows for «Важно знать»:
@@ -121,11 +156,15 @@ function InfoCard({
   const [index, setIndex] = useState(0);
   const active = slides[index] ?? item;
   const multi = slides.length > 1;
+  const label = coverAlt(active);
 
   return (
-    <article className="overflow-hidden border border-[var(--hairline)] bg-graphite/40">
+    <article
+      className="overflow-hidden bg-void"
+      aria-label={label}
+    >
       <div
-        className={`relative bg-void ${
+        className={`relative isolate overflow-hidden bg-void ${
           isMobile ? "aspect-[4/5]" : "aspect-[4/5] sm:aspect-[5/6]"
         }`}
       >
@@ -136,30 +175,44 @@ function InfoCard({
             setIndex={setIndex}
             isMobile={isMobile}
           />
+        ) : item.id === PRICE_CARD_ID ? (
+          <PriceIncludesPanel />
         ) : item.video_url ? (
           <InfoVideo
             src={item.video_url}
             poster={item.image_url}
-            title={item.title}
+            title={label}
             startDelayMs={item.video_start_delay_ms ?? 0}
           />
         ) : (
-          <Image
-            src={item.image_url}
-            alt={item.title}
-            fill
-            className="object-contain object-center p-1 sm:p-2"
-            sizes={isMobile ? "100vw" : "(max-width:1024px) 100vw, 50vw"}
-            loading="lazy"
-          />
+          <InfoCoverImage item={item} isMobile={isMobile} />
         )}
       </div>
-      <div className="border-t border-[var(--hairline)] bg-void/90 px-4 py-4 sm:px-5 sm:py-5">
-        <h3 className="text-base text-pearl text-balance sm:text-lg">
-          {active.title}
-        </h3>
-      </div>
     </article>
+  );
+}
+
+/** Full-bleed still — text lives on the artwork, not in a footer. */
+function InfoCoverImage({
+  item,
+  isMobile,
+}: {
+  item: GalleryItem;
+  isMobile: boolean;
+}) {
+  // Portrait editorial covers keep the top (headlines); square macros stay centered.
+  // Mild zoom crops baked rounded-card margins in assets like eye-31 / eye-11.
+  const portraitBias = item.height / Math.max(item.width, 1) >= 1.15;
+  return (
+    <Image
+      src={item.image_url}
+      alt={coverAlt(item)}
+      fill
+      className={`object-cover ${portraitBias ? "object-top" : "object-center"}`}
+      style={{ transform: "scale(1.12)" }}
+      sizes={isMobile ? "100vw" : "(max-width:1024px) 100vw, 50vw"}
+      loading="lazy"
+    />
   );
 }
 
@@ -176,6 +229,8 @@ function InfoCarousel({
 }) {
   const active = slides[index] ?? slides[0];
   const touchStartX = useRef<number | null>(null);
+  const reduceMotion = useReducedMotion();
+  const fadeMs = reduceMotion ? 0 : 0.22;
 
   const onTouchStart = (e: TouchEvent) => {
     touchStartX.current = e.changedTouches[0]?.clientX ?? null;
@@ -209,27 +264,27 @@ function InfoCarousel({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+          transition={{ duration: fadeMs, ease: [0.23, 1, 0.32, 1] }}
         >
-          {active.video_url ? (
+          {active.id === PRICE_CARD_ID ? (
+            <PriceIncludesPanel />
+          ) : active.video_url ? (
             <InfoVideo
               src={active.video_url}
               poster={active.image_url}
-              title={active.title}
+              title={coverAlt(active)}
               startDelayMs={active.video_start_delay_ms ?? 0}
             />
           ) : (
-            <Image
-              src={active.image_url}
-              alt={active.title}
-              fill
-              className="object-contain object-center p-1 sm:p-2"
-              sizes={isMobile ? "100vw" : "(max-width:1024px) 100vw, 50vw"}
-              loading="lazy"
-            />
+            <InfoCoverImage item={active} isMobile={isMobile} />
           )}
         </motion.div>
       </AnimatePresence>
+
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-16 bg-gradient-to-t from-void/50 to-transparent"
+        aria-hidden
+      />
 
       <div className="pointer-events-none absolute inset-x-0 bottom-3 z-[2] flex items-center justify-center gap-2">
         {slides.map((slide, i) => (
@@ -238,8 +293,8 @@ function InfoCarousel({
             type="button"
             aria-label={`Слайд ${i + 1}`}
             aria-current={i === index}
-            className={`pointer-events-auto h-1.5 rounded-full transition-all duration-200 focus-ring ${
-              i === index ? "w-5 bg-pearl" : "w-1.5 bg-pearl/35 hover:bg-pearl/60"
+            className={`pointer-events-auto h-1.5 rounded-full transition-[width,background-color] duration-200 ease-[var(--ease-out)] focus-ring ${
+              i === index ? "w-5 bg-pearl" : "w-1.5 bg-pearl/35"
             }`}
             onClick={() => setIndex(i)}
           />
@@ -265,6 +320,40 @@ function InfoCarousel({
         >
           ›
         </button>
+      </div>
+    </div>
+  );
+}
+
+function PriceIncludesPanel() {
+  const { cityId } = useCity();
+  const copy = cityId === "tyumen" ? PRICE_COPY.tyumen : PRICE_COPY.ekb;
+
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-[#0c0d10]">
+      {/* Soft iris watermark — same vibe as studio info cards */}
+      <div
+        className="pointer-events-none absolute -right-[18%] top-[12%] h-[78%] w-[78%] opacity-[0.28]"
+        aria-hidden
+        style={{
+          backgroundImage: "url(/images/eyes/gallery/eye-04.webp)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          maskImage: "radial-gradient(circle at 45% 45%, black 0%, transparent 72%)",
+          WebkitMaskImage:
+            "radial-gradient(circle at 45% 45%, black 0%, transparent 72%)",
+        }}
+      />
+      <div className="relative z-[1] flex h-full flex-col justify-center px-7 py-10 sm:px-9 sm:py-12">
+        <h4 className="text-[1.35rem] font-medium leading-tight text-pearl sm:text-[1.55rem]">
+          Что входит в цену
+        </h4>
+        <span className="mt-3 block h-px w-12 bg-pearl/45" aria-hidden />
+        <div className="mt-7 space-y-5 text-[0.98rem] leading-relaxed text-pearl/95 sm:text-[1.05rem]">
+          <p>{copy.lead}</p>
+          <p>{copy.extras}</p>
+          {copy.note ? <p>{copy.note}</p> : null}
+        </div>
       </div>
     </div>
   );
@@ -337,7 +426,7 @@ function InfoVideo({
   return (
     <video
       ref={ref}
-      className="absolute inset-0 h-full w-full object-contain object-center p-1 sm:p-2"
+      className="absolute inset-0 h-full w-full object-contain object-center"
       src={src}
       poster={poster}
       muted

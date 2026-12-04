@@ -1,13 +1,15 @@
 "use client";
 
 import type { ProcessStep } from "@/lib/types";
+import { SectionAtmosphere } from "@/components/SectionAtmosphere";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
 
 export function Process({ steps }: { steps: ProcessStep[] }) {
   return (
-    <section id="process" className="section-pad border-t border-[var(--hairline)]">
-      <div className="container-page">
+    <section id="process" className="section-pad relative overflow-hidden border-t border-[var(--hairline)]">
+      <SectionAtmosphere place="start" />
+      <div className="container-page relative z-[1]">
         <Reveal mode="once">
           <SectionHeading
             title="От заявки до готовой работы"

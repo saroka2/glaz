@@ -21,7 +21,7 @@ export function SectionHeading({
         <span className="optical-mark" />
       </div>
       <h2
-        className={`display text-balance text-[clamp(2rem,4vw,3.4rem)] text-pearl ${titleClassName}`}
+        className={`display text-balance text-[clamp(2.15rem,4.5vw,3.6rem)] text-pearl ${titleClassName}`}
       >
         {title}
       </h2>

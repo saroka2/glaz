@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCity } from "@/context/CityContext";
 import type { ReviewsConfig } from "@/lib/types";
+import { SectionAtmosphere } from "@/components/SectionAtmosphere";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
 
@@ -11,8 +12,9 @@ export function Reviews({ config }: { config: ReviewsConfig[] }) {
   const current = config.find((c) => c.city_id === cityId);
 
   return (
-    <section id="reviews" className="section-pad border-t border-[var(--hairline)]">
-      <div className="container-page">
+    <section id="reviews" className="section-pad relative overflow-hidden border-t border-[var(--hairline)]">
+      <SectionAtmosphere place="end" />
+      <div className="container-page relative z-[1]">
         <Reveal mode="once">
           <SectionHeading title="Голоса гостей студии" />
 

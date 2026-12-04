@@ -7,7 +7,6 @@ type BitrixResult = BitrixOk | BitrixSkip;
 function webhookBase(): string | null {
   const raw = process.env.BITRIX_WEBHOOK_URL?.trim();
   if (!raw) return null;
-  // Accept full method URL (.../profile.json) or trailing slash base
   return raw
     .replace(/\/profile\.json\/?$/i, "/")
     .replace(/\/$/, "")
@@ -68,22 +67,26 @@ export async function createBitrixLead(
     return { ok: true, mode: "skip" };
   }
 
-  const cartLines = payload.cart_items ?? [];
-  const cartText = cartLines
-    .map((i) => `${i.kind === "service" ? "съёмка" : "продукт"}: ${i.name}×${i.qty}`)
-    .join("\n");
-
   const city = cityLabel[payload.city] || payload.city;
+  const typeLabel =
+    payload.booking_type === "outbound"
+      ? "Выезд / мероприятие"
+      : "Съёмка в студии";
+
   const comments = [
     `Заявка: ${payload.application_id}`,
+    `Тип: ${typeLabel}`,
     `Город: ${city}`,
     `Услуга: ${payload.service}`,
-    payload.product ? `Дополнительно: ${payload.product}` : "",
-    `Дата: ${payload.preferred_date}`,
-    `Время: ${payload.preferred_time}`,
-    `Участников: ${payload.participants_count}`,
+    payload.product ? `Формат: ${payload.product}` : "",
+    payload.venue ? `Площадка: ${payload.venue}` : "",
+    payload.event_type ? `Событие: ${payload.event_type}` : "",
+    payload.preferred_date ? `Дата: ${payload.preferred_date}` : "",
+    payload.preferred_time ? `Время: ${payload.preferred_time}` : "",
+    payload.participants_count
+      ? `Гостей: ${payload.participants_count}`
+      : "",
     payload.comment ? `Комментарий: ${payload.comment}` : "",
-    cartText ? `Корзина:\n${cartText}` : "",
     payload.consent_version ? `Согласие ПДн: ${payload.consent_version}` : "",
     payload.offer_version ? `Оферта: ${payload.offer_version}` : "",
   ]
@@ -96,14 +99,14 @@ export async function createBitrixLead(
 
   const leadId = await bitrixCall<number>("crm.lead.add", {
     fields: {
-      TITLE: `Запись · ${city} · ${payload.service}`,
+      TITLE: `Заявка · ${typeLabel} · ${city}`,
       NAME: firstName,
       LAST_NAME: lastName,
       PHONE: [{ VALUE: payload.phone, VALUE_TYPE: "WORK" }],
       EMAIL: [{ VALUE: payload.email, VALUE_TYPE: "WORK" }],
       COMMENTS: comments,
       SOURCE_ID: "WEB",
-      SOURCE_DESCRIPTION: "Сайт Точка взгляда",
+      SOURCE_DESCRIPTION: "Сайт Твой взгляд",
       OPENED: "Y",
     },
   });

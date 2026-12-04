@@ -68,11 +68,12 @@ export function Reveal({
       if (mode === "once") {
         gsap.fromTo(
           el,
-          { opacity: 0, y: 14 },
+          { opacity: 0, y: 22, filter: "blur(8px)" },
           {
             opacity: 1,
             y: 0,
-            duration: 0.5,
+            filter: "blur(0px)",
+            duration: 0.75,
             delay,
             ease: EASE,
             immediateRender: false,
@@ -83,7 +84,7 @@ export function Reveal({
               invalidateOnRefresh: true,
             },
             onComplete: () => {
-              gsap.set(el, { clearProps: "transform" });
+              gsap.set(el, { clearProps: "transform,filter" });
             },
           },
         );

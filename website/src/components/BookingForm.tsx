@@ -1,211 +1,158 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useCity } from "@/context/CityContext";
-import { useCart } from "@/context/CartContext";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/Reveal";
-import type { ProductItem, ServiceItem } from "@/lib/types";
+import { SectionAtmosphere } from "@/components/SectionAtmosphere";
+import { BookingContacts } from "@/components/BookingContacts";
+import type { BookingType, CityId, ServiceItem } from "@/lib/types";
 import { filterByCity, formatPrice } from "@/lib/format";
 import { legalOperator } from "@/lib/legal";
-
-const PRODUCT_GROUPS: { key: string; label: string }[] = [
-  { key: "print", label: "Полароид" },
-  { key: "addon", label: "Дополнительно" },
-  { key: "souvenir", label: "Сувениры" },
-  { key: "glossy", label: "Глянец" },
-  { key: "docs", label: "Документы" },
-  { key: "extra", label: "Другое" },
-  { key: "art", label: "Арт-объекты" },
-];
 
 type Status = "idle" | "loading" | "success" | "error";
 type FieldErrors = Partial<Record<string, string>>;
 
-export function BookingForm({
-  services,
-  products,
-}: {
-  services: ServiceItem[];
-  products: ProductItem[];
-}) {
-  const { city, cityId } = useCity();
-  const { items, clear, addItem, setQty, removeItem } = useCart();
+const EVENT_TYPES = [
+  "Корпоратив",
+  "Свадьба",
+  "День рождения",
+  "Вечеринка",
+  "Другое",
+] as const;
+
+function intentFromHash(): BookingType {
+  if (typeof window === "undefined") return "studio";
+  const hash = window.location.hash.replace(/^#/, "");
+  if (hash === "booking-outbound" || hash.startsWith("booking-outbound")) {
+    return "outbound";
+  }
+  return "studio";
+}
+
+export function BookingForm({ services }: { services: ServiceItem[] }) {
+  const { city, cityId, cities, setCityId } = useCity();
+  const [bookingType, setBookingType] = useState<BookingType>("studio");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [catalogFilter, setCatalogFilter] = useState("shooting");
-  const [filterCityId, setFilterCityId] = useState(cityId);
   const submitting = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const formId = useId();
 
-  const activeServices = useMemo(
+  useEffect(() => {
+    const apply = () => setBookingType(intentFromHash());
+    apply();
+    window.addEventListener("hashchange", apply);
+    return () => window.removeEventListener("hashchange", apply);
+  }, []);
+
+  const cityServices = useMemo(
     () =>
       filterByCity(services, cityId)
         .filter((s) => s.is_active)
         .sort((a, b) => a.sort_order - b.sort_order),
     [services, cityId],
   );
-  const activeProducts = useMemo(
-    () =>
-      filterByCity(products, cityId)
-        .filter((p) => p.is_active)
-        .sort((a, b) => a.sort_order - b.sort_order),
-    [products, cityId],
-  );
-  const productGroups = useMemo(
-    () =>
-      PRODUCT_GROUPS.map((g) => ({
-        ...g,
-        items: activeProducts.filter((p) => p.category === g.key),
-      })).filter((g) => g.items.length > 0),
-    [activeProducts],
-  );
-  const catalogFilters = useMemo(() => {
-    const list: { key: string; label: string }[] = [];
-    if (activeServices.length) list.push({ key: "shooting", label: "Съёмка" });
-    for (const g of productGroups) list.push({ key: g.key, label: g.label });
-    if (list.length > 1) list.push({ key: "all", label: "Все" });
-    return list;
-  }, [activeServices.length, productGroups]);
 
-  const preferredFilter = activeServices.length
-    ? "shooting"
-    : (productGroups[0]?.key ?? "all");
-  if (filterCityId !== cityId) {
-    setFilterCityId(cityId);
-    setCatalogFilter(preferredFilter);
+  function clearFieldError(key: string) {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   }
-
-  const catalogItems = useMemo(() => {
-    type Row =
-      | { kind: "service"; item: ServiceItem }
-      | { kind: "product"; item: ProductItem };
-    if (catalogFilter === "all") {
-      return [
-        ...activeServices.map((item): Row => ({ kind: "service", item })),
-        ...activeProducts.map((item): Row => ({ kind: "product", item })),
-      ];
-    }
-    if (catalogFilter === "shooting") {
-      return activeServices.map((item): Row => ({ kind: "service", item }));
-    }
-    const group = productGroups.find((g) => g.key === catalogFilter);
-    return (group?.items ?? []).map(
-      (item): Row => ({ kind: "product", item }),
-    );
-  }, [
-    catalogFilter,
-    activeServices,
-    activeProducts,
-    productGroups,
-  ]);
-
-  const cartSummary = useMemo(
-    () =>
-      items
-        .map((i) => `${i.name}${i.qty > 1 ? ` ×${i.qty}` : ""}`)
-        .join("; "),
-    [items],
-  );
-
-  const serviceFromCart = useMemo(() => {
-    const svc = items.find((i) => i.kind === "service");
-    if (svc) return svc.name;
-    return items.length ? "Заявка из корзины" : "";
-  }, [items]);
 
   function validate(form: FormData): FieldErrors {
     const next: FieldErrors = {};
-    if (items.length === 0) next.cart = "Добавьте услугу или продукт в корзину";
-
-    const date = String(form.get("preferred_date") || "");
-    if (!date) next.preferred_date = "Укажите дату";
-
-    const time = String(form.get("preferred_time") || "");
-    if (!time) next.preferred_time = "Укажите время";
-
-    const participants = Number(form.get("participants_count") || 0);
-    if (!participants || participants < 1 || participants > 12) {
-      next.participants_count = "От 1 до 12";
-    }
-
     const name = String(form.get("customer_name") || "").trim();
-    if (!name) next.customer_name = "Укажите имя";
-
     const phone = String(form.get("phone") || "").trim();
-    if (!phone || phone.replace(/\D/g, "").length < 10) {
-      next.phone = "Введите номер полностью";
-    }
-
     const email = String(form.get("email") || "").trim();
-    if (!email.includes("@")) next.email = "Проверьте адрес email";
+    const type = String(form.get("booking_type") || "") as BookingType;
 
-    if (form.get("consent") !== "on") {
-      next.consent = "Нужно отдельное согласие на обработку ПДн";
+    if (!name) next.customer_name = "Укажите имя";
+    if (!phone || phone.replace(/\D/g, "").length < 10)
+      next.phone = "Укажите корректный телефон";
+    if (!email.includes("@")) next.email = "Укажите корректный email";
+    if (type !== "studio" && type !== "outbound")
+      next.booking_type = "Выберите тип заявки";
+
+    if (type === "studio") {
+      const cityValue = String(form.get("city") || "");
+      if (!cityValue || !["ekb", "tyumen"].includes(cityValue))
+        next.city = "Выберите город";
     }
-    if (form.get("offer_accepted") !== "on") {
-      next.offer_accepted = "Нужно принять публичную оферту";
+
+    if (type === "outbound") {
+      if (!String(form.get("venue") || "").trim())
+        next.venue = "Укажите город, площадку или адрес";
+      if (!String(form.get("event_type") || "").trim())
+        next.event_type = "Укажите тип события";
     }
+
+    if (!form.get("consent"))
+      next.consent = "Нужно согласие на обработку персональных данных";
+    if (!form.get("offer_accepted"))
+      next.offer_accepted = "Нужно принять условия оферты";
 
     return next;
-  }
-
-  function focusFirstError(errors: FieldErrors) {
-    const order = [
-      "cart",
-      "preferred_date",
-      "preferred_time",
-      "participants_count",
-      "customer_name",
-      "phone",
-      "email",
-      "comment",
-      "consent",
-      "offer_accepted",
-    ];
-    const key = order.find((k) => errors[k]);
-    if (!key || !formRef.current) return;
-    const el = formRef.current.querySelector<HTMLElement>(
-      `#${CSS.escape(`${formId}-${key}`)}, [name="${key}"]`,
-    );
-    el?.focus();
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting.current) return;
 
-    const formEl = e.currentTarget;
-    const form = new FormData(formEl);
-    const localErrors = validate(form);
-    if (Object.keys(localErrors).length) {
-      setFieldErrors(localErrors);
-      setError("");
-      focusFirstError(localErrors);
+    const form = new FormData(e.currentTarget);
+    const errors = validate(form);
+    setFieldErrors(errors);
+    setError("");
+
+    if (Object.keys(errors).length) {
+      const firstKey = Object.keys(errors)[0];
+      const el = formRef.current?.querySelector(
+        `[name="${firstKey}"], #${formId}-${firstKey}`,
+      ) as HTMLElement | null;
+      el?.focus?.();
       return;
     }
 
     submitting.current = true;
     setStatus("loading");
-    setError("");
-    setFieldErrors({});
+
+    const type = String(form.get("booking_type")) as BookingType;
+    const selectedCity = (String(form.get("city") || cityId) ||
+      cityId) as CityId;
+    const formatInterest = String(form.get("format_interest") || "").trim();
+    const serviceLabel =
+      type === "outbound"
+        ? "Выезд / мероприятие"
+        : formatInterest || "Съёмка в студии";
 
     const payload = {
-      city: cityId,
-      service: serviceFromCart,
-      product: cartSummary,
-      cart_items: items,
-      customer_name: String(form.get("customer_name") || ""),
-      phone: String(form.get("phone") || ""),
-      email: String(form.get("email") || ""),
-      preferred_date: String(form.get("preferred_date") || ""),
-      preferred_time: String(form.get("preferred_time") || ""),
-      participants_count: Number(form.get("participants_count") || 1),
-      comment: String(form.get("comment") || ""),
-      consent: form.get("consent") === "on",
-      offer_accepted: form.get("offer_accepted") === "on",
+      booking_type: type,
+      city: type === "studio" ? selectedCity : cityId,
+      service: serviceLabel,
+      product: formatInterest || undefined,
+      customer_name: String(form.get("customer_name") || "").trim(),
+      phone: String(form.get("phone") || "").trim(),
+      email: String(form.get("email") || "").trim(),
+      comment: String(form.get("comment") || "").trim() || undefined,
+      venue:
+        type === "outbound"
+          ? String(form.get("venue") || "").trim()
+          : undefined,
+      event_type:
+        type === "outbound"
+          ? String(form.get("event_type") || "").trim()
+          : undefined,
+      participants_count:
+        type === "outbound" && form.get("guests")
+          ? Number(form.get("guests"))
+          : undefined,
+      consent: true,
+      offer_accepted: true,
       consent_version: legalOperator.consentVersion,
       offer_version: legalOperator.offerVersion,
     };
@@ -216,70 +163,52 @@ export function BookingForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Ошибка отправки");
+      const data = (await res.json()) as { error?: string; message?: string };
+      if (!res.ok) {
+        throw new Error(data.error || "Не удалось отправить заявку");
+      }
       setStatus("success");
-      clear();
-      formEl.reset();
+      formRef.current?.reset();
+      toast.success("Заявка отправлена", {
+        description:
+          data.message ||
+          "Администратор свяжется с вами, чтобы уточнить детали и подтвердить запись.",
+      });
     } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Не удалось отправить заявку";
       setStatus("error");
-      setError(
-        err instanceof Error ? err.message : "Не удалось отправить заявку",
-      );
-      const firstInvalid = formRef.current?.querySelector<HTMLElement>(
-        ":invalid, [aria-invalid=true]",
-      );
-      firstInvalid?.focus();
+      setError(message);
+      toast.error(message);
     } finally {
       submitting.current = false;
     }
   }
 
-  function clearFieldError(name: string) {
-    setFieldErrors((prev) => {
-      if (!prev[name]) return prev;
-      const next = { ...prev };
-      delete next[name];
-      return next;
-    });
-  }
-
-  function addService(s: ServiceItem) {
-    addItem(
-      {
-        id: s.id,
-        kind: "service",
-        name: s.name,
-        price: s.price,
-        image_url: s.image_url,
-      },
-      { openDrawer: false },
-    );
-    clearFieldError("cart");
-  }
-
-  function addProduct(p: ProductItem) {
-    addItem(
-      {
-        id: p.id,
-        kind: "product",
-        name: p.name,
-        price: p.price,
-        image_url: p.image_url,
-      },
-      { openDrawer: false },
-    );
-    clearFieldError("cart");
+  function selectType(next: BookingType) {
+    setBookingType(next);
+    clearFieldError("booking_type");
+    const hash = next === "outbound" ? "booking-outbound" : "booking";
+    if (typeof window !== "undefined") {
+      history.replaceState(null, "", `#${hash}`);
+    }
   }
 
   return (
     <section
       id="booking"
-      className="section-pad border-t border-[var(--hairline)]"
+      className="booking-section section-pad relative overflow-hidden border-t border-[var(--hairline)]"
       aria-labelledby={`${formId}-title`}
     >
+      <SectionAtmosphere place="mid" />
+      {/* Same scroll target as #booking — Outbound CTA preselects via hash */}
+      <span
+        id="booking-outbound"
+        className="absolute left-0 top-0 h-px w-px overflow-hidden"
+        aria-hidden="true"
+      />
       <Reveal mode="once">
-        <div className="container-page booking-layout">
+        <div className="container-page booking-layout relative z-[1]">
           <header className="booking-copy min-w-0">
             <div className="mb-5 flex items-center gap-3" aria-hidden="true">
               <span className="optical-mark" />
@@ -288,23 +217,35 @@ export function BookingForm({
               id={`${formId}-title`}
               className="display text-balance text-[clamp(2rem,4.5vw,3.4rem)] text-pearl"
             >
-              Оставьте заявку на съёмку
+              Оставить заявку
             </h2>
             <p className="mt-5 max-w-md text-mist leading-relaxed text-pretty">
-              Это заявка, а не мгновенное бронирование. Администратор свяжется с
-              вами и подтвердит запись. Город:{" "}
-              <span className="text-pearl">{city.city_name}</span>.
+              Это заявка, а не мгновенный слот. Администратор свяжется с вами
+              после разговора и подтвердит запись.
             </p>
+
+            <ul className="booking-trust mt-8 space-y-4 border-t border-[var(--hairline)] pt-7">
+              <li className="text-sm leading-relaxed text-mist text-pretty">
+                <span className="text-pearl">Город сейчас:</span>{" "}
+                {city.city_name}
+              </li>
+              <li className="text-sm leading-relaxed text-mist text-pretty">
+                <span className="text-pearl">Ответ:</span> обычно в течение
+                рабочего дня после заявки.
+              </li>
+              <li className="text-sm leading-relaxed text-mist text-pretty">
+                <span className="text-pearl">Заявка ≠ слот:</span> запись
+                появляется только после подтверждения администратором.
+              </li>
+            </ul>
+
+            <BookingContacts city={city} />
           </header>
 
           <div className="booking-panel min-w-0">
             {status === "success" ? (
-              <div
-                className="booking-success"
-                role="status"
-                aria-live="polite"
-              >
-                <p className="ui-caption">Готово</p>
+              <div className="booking-success" role="status" aria-live="polite">
+                <p className="text-sm text-mist">Готово</p>
                 <h3 className="display mt-3 text-[clamp(1.6rem,3vw,2.2rem)] text-pearl text-balance">
                   Заявка отправлена
                 </h3>
@@ -331,295 +272,50 @@ export function BookingForm({
                 noValidate
                 aria-busy={status === "loading" || undefined}
               >
-                <input type="hidden" name="service" value={serviceFromCart} />
-                <input type="hidden" name="product" value={cartSummary} />
+                <input type="hidden" name="booking_type" value={bookingType} />
 
-                <div
-                  id={`${formId}-cart`}
-                  tabIndex={-1}
-                  className="booking-cart-block outline-none"
-                  aria-invalid={fieldErrors.cart ? true : undefined}
-                  aria-describedby={
-                    fieldErrors.cart ? `${formId}-cart-error` : undefined
-                  }
-                >
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p className="text-sm text-pearl">Корзина</p>
-                    {items.length > 0 ? (
-                      <span className="text-xs text-mist tabular-nums">
-                        {items.reduce((n, i) => n + i.qty, 0)} поз.
-                      </span>
-                    ) : null}
-                  </div>
-
-                  {items.length > 0 ? (
-                    <ul className="mt-3 divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
-                      {items.map((item) => (
-                        <li
-                          key={`${item.kind}:${item.id}`}
-                          className="flex items-center justify-between gap-3 py-3 text-sm min-w-0"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-pearl text-pretty break-words">
-                              {item.name}
-                            </p>
-                            <p className="mt-0.5 text-xs text-mist">
-                              {item.kind === "service" ? "Съёмка" : "Продукт"}
-                              {item.price != null
-                                ? ` · ${formatPrice(item.price)}`
-                                : " · цена по запросу"}
-                            </p>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-1.5">
-                            <button
-                              type="button"
-                              className="pressable focus-ring size-9 rounded-sm border border-[var(--hairline)] text-pearl"
-                              aria-label={`Меньше: ${item.name}`}
-                              onClick={() =>
-                                setQty(item.id, item.kind, item.qty - 1)
-                              }
-                            >
-                              −
-                            </button>
-                            <span className="min-w-6 text-center tabular-nums text-pearl">
-                              {item.qty}
-                            </span>
-                            <button
-                              type="button"
-                              className="pressable focus-ring size-9 rounded-sm border border-[var(--hairline)] text-pearl"
-                              aria-label={`Больше: ${item.name}`}
-                              onClick={() =>
-                                setQty(item.id, item.kind, item.qty + 1)
-                              }
-                            >
-                              +
-                            </button>
-                            <button
-                              type="button"
-                              className="pressable focus-ring ml-1 px-2 py-2 text-xs text-mist underline-offset-4 hover:text-pearl"
-                              onClick={() => removeItem(item.id, item.kind)}
-                            >
-                              Убрать
-                            </button>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-3 text-sm text-mist text-pretty">
-                      Корзина пуста — добавьте съёмку или продукт ниже.
-                    </p>
-                  )}
-
-                  {fieldErrors.cart ? (
-                    <p
-                      id={`${formId}-cart-error`}
-                      className="field-error mt-2"
-                      role="alert"
+                <fieldset className="min-w-0">
+                  <legend className="text-sm text-mist">Тип заявки *</legend>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <TypeChip
+                      active={bookingType === "studio"}
+                      onClick={() => selectType("studio")}
                     >
-                      {fieldErrors.cart}
+                      Съёмка в студии
+                    </TypeChip>
+                    <TypeChip
+                      active={bookingType === "outbound"}
+                      onClick={() => selectType("outbound")}
+                    >
+                      Выезд / мероприятие
+                    </TypeChip>
+                  </div>
+                  {fieldErrors.booking_type ? (
+                    <p className="field-error" role="alert">
+                      {fieldErrors.booking_type}
                     </p>
                   ) : null}
-                </div>
+                </fieldset>
 
-                <div className="booking-catalog">
-                  <p className="text-sm text-pearl">Добавить в корзину</p>
-                  <p className="mt-1 text-xs text-mist">
-                    Выберите категорию и добавьте позиции.
-                  </p>
-
-                  <div
-                    className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none"
-                    role="tablist"
-                    aria-label="Категории каталога"
-                  >
-                    {catalogFilters.map((f) => (
-                      <button
-                        key={f.key}
-                        type="button"
-                        role="tab"
-                        aria-selected={catalogFilter === f.key}
-                        onClick={() => setCatalogFilter(f.key)}
-                        className={`pressable shrink-0 rounded-full px-4 py-2 text-sm transition-colors duration-200 ease-[var(--ease-out)] focus-ring min-h-11 ${
-                          catalogFilter === f.key
-                            ? "btn-solid"
-                            : "chip-idle border border-[var(--hairline)] text-mist"
-                        }`}
-                      >
-                        {f.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <ul className="mt-3 divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
-                    {catalogItems.map((row) => {
-                      if (row.kind === "service") {
-                        const s = row.item;
-                        const inCart = items.some(
-                          (i) => i.kind === "service" && i.id === s.id,
-                        );
-                        return (
-                          <li
-                            key={`service:${s.id}`}
-                            className="flex items-center justify-between gap-3 py-3 min-w-0"
-                          >
-                            <div className="min-w-0">
-                              <p className="text-sm text-pearl text-pretty break-words">
-                                {s.name}
-                              </p>
-                              <p className="mt-0.5 text-xs text-mist tabular-nums">
-                                {s.price != null
-                                  ? formatPrice(s.price)
-                                  : "Цена по запросу"}
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              className="pressable focus-ring shrink-0 rounded-sm border border-[var(--hairline)] px-3 py-2 text-xs text-pearl min-h-11"
-                              onClick={() => addService(s)}
-                              disabled={inCart}
-                            >
-                              {inCart ? "В корзине" : "Добавить"}
-                            </button>
-                          </li>
-                        );
-                      }
-
-                      const p = row.item;
-                      const inCart = items.some(
-                        (i) => i.kind === "product" && i.id === p.id,
-                      );
-                      return (
-                        <li
-                          key={`product:${p.id}`}
-                          className="flex items-center justify-between gap-3 py-3 min-w-0"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-sm text-pearl text-pretty break-words">
-                              {p.name}
-                            </p>
-                            <p className="mt-0.5 text-xs text-mist tabular-nums">
-                              {p.price != null
-                                ? formatPrice(p.price)
-                                : "Цена по запросу"}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            className="pressable focus-ring shrink-0 rounded-sm border border-[var(--hairline)] px-3 py-2 text-xs text-pearl min-h-11"
-                            onClick={() => addProduct(p)}
-                          >
-                            {inCart ? "Ещё +" : "Добавить"}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-
-                <div className="grid gap-6 sm:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2">
                   <Field
-                    id={`${formId}-preferred_date`}
-                    label="Желаемая дата"
-                    error={fieldErrors.preferred_date}
-                  >
-                    <input
-                      id={`${formId}-preferred_date`}
-                      name="preferred_date"
-                      type="date"
-                      required
-                      className="field"
-                      aria-invalid={
-                        fieldErrors.preferred_date ? true : undefined
-                      }
-                      aria-describedby={
-                        fieldErrors.preferred_date
-                          ? `${formId}-preferred_date-error`
-                          : undefined
-                      }
-                      onChange={() => clearFieldError("preferred_date")}
-                    />
-                  </Field>
-                  <Field
-                    id={`${formId}-preferred_time`}
-                    label="Предпочтительное время"
-                    error={fieldErrors.preferred_time}
-                  >
-                    <input
-                      id={`${formId}-preferred_time`}
-                      name="preferred_time"
-                      type="time"
-                      required
-                      className="field"
-                      aria-invalid={
-                        fieldErrors.preferred_time ? true : undefined
-                      }
-                      aria-describedby={
-                        fieldErrors.preferred_time
-                          ? `${formId}-preferred_time-error`
-                          : undefined
-                      }
-                      onChange={() => clearFieldError("preferred_time")}
-                    />
-                  </Field>
-                </div>
-
-                <Field
-                  id={`${formId}-participants_count`}
-                  label="Количество участников"
-                  error={fieldErrors.participants_count}
-                >
-                  <input
-                    id={`${formId}-participants_count`}
-                    name="participants_count"
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={12}
-                    defaultValue={1}
-                    required
-                    className="field"
-                    aria-invalid={
-                      fieldErrors.participants_count ? true : undefined
-                    }
-                    aria-describedby={
-                      fieldErrors.participants_count
-                        ? `${formId}-participants_count-error`
-                        : undefined
-                    }
-                    onChange={() => clearFieldError("participants_count")}
-                  />
-                </Field>
-
-                <Field
-                  id={`${formId}-customer_name`}
-                  label="Имя"
-                  error={fieldErrors.customer_name}
-                >
-                  <input
                     id={`${formId}-customer_name`}
-                    name="customer_name"
-                    required
-                    className="field"
-                    autoComplete="name"
-                    placeholder="Как к вам обращаться…"
-                    maxLength={120}
-                    aria-invalid={
-                      fieldErrors.customer_name ? true : undefined
-                    }
-                    aria-describedby={
-                      fieldErrors.customer_name
-                        ? `${formId}-customer_name-error`
-                        : undefined
-                    }
-                    onChange={() => clearFieldError("customer_name")}
-                  />
-                </Field>
-
-                <div className="grid gap-6 sm:grid-cols-2">
+                    label="Имя"
+                    error={fieldErrors.customer_name}
+                  >
+                    <input
+                      id={`${formId}-customer_name`}
+                      name="customer_name"
+                      type="text"
+                      autoComplete="name"
+                      className="field text-base"
+                      aria-invalid={fieldErrors.customer_name ? true : undefined}
+                      onChange={() => clearFieldError("customer_name")}
+                    />
+                  </Field>
                   <Field
                     id={`${formId}-phone`}
-                    label="Телефон"
+                    label="Телефон *"
                     error={fieldErrors.phone}
                   >
                     <input
@@ -627,61 +323,157 @@ export function BookingForm({
                       name="phone"
                       type="tel"
                       inputMode="tel"
-                      required
-                      className="field"
                       autoComplete="tel"
-                      placeholder="+7…"
-                      maxLength={32}
-                      aria-invalid={fieldErrors.phone ? true : undefined}
-                      aria-describedby={
-                        fieldErrors.phone ? `${formId}-phone-error` : undefined
-                      }
-                      onChange={() => clearFieldError("phone")}
-                    />
-                  </Field>
-                  <Field
-                    id={`${formId}-email`}
-                    label="Email"
-                    error={fieldErrors.email}
-                  >
-                    <input
-                      id={`${formId}-email`}
-                      name="email"
-                      type="email"
-                      inputMode="email"
                       required
-                      className="field"
-                      autoComplete="email"
-                      spellCheck={false}
-                      placeholder="name@email.com…"
-                      maxLength={254}
-                      aria-invalid={fieldErrors.email ? true : undefined}
-                      aria-describedby={
-                        fieldErrors.email ? `${formId}-email-error` : undefined
-                      }
-                      onChange={() => clearFieldError("email")}
+                      className="field text-base"
+                      aria-invalid={fieldErrors.phone ? true : undefined}
+                      onChange={() => clearFieldError("phone")}
                     />
                   </Field>
                 </div>
 
                 <Field
+                  id={`${formId}-email`}
+                  label="Email *"
+                  error={fieldErrors.email}
+                >
+                  <input
+                    id={`${formId}-email`}
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    className="field text-base"
+                    aria-invalid={fieldErrors.email ? true : undefined}
+                    onChange={() => clearFieldError("email")}
+                  />
+                </Field>
+
+                {bookingType === "studio" ? (
+                  <>
+                    <Field
+                      id={`${formId}-city`}
+                      label="Город *"
+                      error={fieldErrors.city}
+                    >
+                      <select
+                        id={`${formId}-city`}
+                        name="city"
+                        className="field text-base"
+                        value={cityId}
+                        aria-invalid={fieldErrors.city ? true : undefined}
+                        onChange={(e) => {
+                          clearFieldError("city");
+                          setCityId(e.target.value as CityId, true);
+                        }}
+                      >
+                        {cities.map((c) => (
+                          <option key={c.city_id} value={c.city_id}>
+                            {c.city_name}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+
+                    {cityServices.length > 0 ? (
+                      <Field
+                        id={`${formId}-format_interest`}
+                        label="Интересующий формат"
+                        hint="Необязательно"
+                      >
+                        <select
+                          id={`${formId}-format_interest`}
+                          name="format_interest"
+                          className="field text-base"
+                          defaultValue=""
+                        >
+                          <option value="">Не выбран</option>
+                          {cityServices.map((s) => (
+                            <option key={s.id} value={s.name}>
+                              {s.name}
+                              {s.price != null ? ` · ${formatPrice(s.price)}` : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    <Field
+                      id={`${formId}-venue`}
+                      label="Город / площадка / адрес *"
+                      error={fieldErrors.venue}
+                    >
+                      <input
+                        id={`${formId}-venue`}
+                        name="venue"
+                        type="text"
+                        className="field text-base"
+                        aria-invalid={fieldErrors.venue ? true : undefined}
+                        onChange={() => clearFieldError("venue")}
+                      />
+                    </Field>
+
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <Field
+                        id={`${formId}-event_type`}
+                        label="Тип события *"
+                        error={fieldErrors.event_type}
+                      >
+                        <select
+                          id={`${formId}-event_type`}
+                          name="event_type"
+                          className="field text-base"
+                          defaultValue=""
+                          aria-invalid={
+                            fieldErrors.event_type ? true : undefined
+                          }
+                          onChange={() => clearFieldError("event_type")}
+                        >
+                          <option value="" disabled>
+                            Выберите
+                          </option>
+                          {EVENT_TYPES.map((t) => (
+                            <option key={t} value={t}>
+                              {t}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                      <Field
+                        id={`${formId}-guests`}
+                        label="Количество гостей"
+                        hint="Необязательно"
+                      >
+                        <input
+                          id={`${formId}-guests`}
+                          name="guests"
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          max={5000}
+                          className="field text-base"
+                        />
+                      </Field>
+                    </div>
+                  </>
+                )}
+
+                <Field
                   id={`${formId}-comment`}
                   label="Комментарий"
-                  hint="Необязательно"
+                  hint="Дата, пожелания, детали"
                 >
                   <textarea
                     id={`${formId}-comment`}
                     name="comment"
-                    rows={3}
-                    className="field resize-y min-h-[5.5rem]"
-                    placeholder="Пожелания к съёмке…"
-                    maxLength={1000}
-                    autoComplete="off"
+                    rows={4}
+                    className="field text-base resize-y min-h-24"
                   />
                 </Field>
 
-                <div className="space-y-4 pt-1">
-                  {/* Отдельное согласие на ПДн (ст. 9 152-ФЗ, ред. 156-ФЗ) — не смешивать с офертой */}
+                <div className="grid gap-4">
                   <div>
                     <label
                       htmlFor={`${formId}-consent`}
@@ -694,11 +486,6 @@ export function BookingForm({
                         required
                         className="booking-checkbox"
                         aria-invalid={fieldErrors.consent ? true : undefined}
-                        aria-describedby={
-                          fieldErrors.consent
-                            ? `${formId}-consent-error`
-                            : undefined
-                        }
                         onChange={() => clearFieldError("consent")}
                       />
                       <span className="text-pretty leading-relaxed pt-0.5">
@@ -724,11 +511,7 @@ export function BookingForm({
                       </span>
                     </label>
                     {fieldErrors.consent ? (
-                      <p
-                        id={`${formId}-consent-error`}
-                        className="field-error mt-2"
-                        role="alert"
-                      >
+                      <p className="field-error mt-2" role="alert">
                         {fieldErrors.consent}
                       </p>
                     ) : null}
@@ -747,11 +530,6 @@ export function BookingForm({
                         className="booking-checkbox"
                         aria-invalid={
                           fieldErrors.offer_accepted ? true : undefined
-                        }
-                        aria-describedby={
-                          fieldErrors.offer_accepted
-                            ? `${formId}-offer_accepted-error`
-                            : undefined
                         }
                         onChange={() => clearFieldError("offer_accepted")}
                       />
@@ -778,11 +556,7 @@ export function BookingForm({
                       </span>
                     </label>
                     {fieldErrors.offer_accepted ? (
-                      <p
-                        id={`${formId}-offer_accepted-error`}
-                        className="field-error mt-2"
-                        role="alert"
-                      >
+                      <p className="field-error mt-2" role="alert">
                         {fieldErrors.offer_accepted}
                       </p>
                     ) : null}
@@ -810,6 +584,31 @@ export function BookingForm({
         </div>
       </Reveal>
     </section>
+  );
+}
+
+function TypeChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={`pressable focus-ring min-h-11 rounded-full px-4 py-2 text-sm transition-colors duration-200 ease-[var(--ease-out)] ${
+        active
+          ? "btn-solid"
+          : "chip-idle border border-[var(--hairline)] text-mist"
+      }`}
+      aria-pressed={active}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }
 

@@ -5,27 +5,26 @@ type BrandLogoProps = {
 };
 
 /**
+ * Single lockup asset: chrome eye + «ТВОЙ ВЗГЛЯД».
  * !h-* beats global `img { height: auto }`.
- * Header sizes leave ~14px total gap so the lockup never touches the bar edges.
  */
 const sizes = {
-  sm: "!h-9 w-auto max-w-[12.5rem]",
-  md: "!h-[calc(var(--header-h)-22px)] w-auto max-w-[min(68vw,16.5rem)]",
-  lg: "!h-12 w-auto max-w-[18rem]",
+  sm: "!h-9 !w-auto max-w-[min(58vw,13rem)]",
+  md: "!h-11 !w-auto max-w-[min(52vw,17rem)] sm:!h-12 md:!h-[3.35rem]",
+  lg: "!h-14 !w-auto max-w-[19rem]",
 } as const;
 
-/** Full lockup — eye + «Точка взгляда». */
 export function BrandLogo({ size = "md", className = "", priority = false }: BrandLogoProps) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/images/brand/logo-lockup.png"
-      alt="Точка взгляда"
-      width={1024}
-      height={338}
+      src="/images/brand/logo-lockup.png?v=3"
+      alt="Твой взгляд"
+      width={1200}
+      height={431}
       decoding="async"
       {...(priority ? { fetchPriority: "high" as const } : {})}
-      className={`shrink-0 object-contain ${sizes[size]} ${className}`.trim()}
+      className={`shrink-0 object-contain object-left ${sizes[size]} ${className}`.trim()}
     />
   );
 }

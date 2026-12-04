@@ -8,7 +8,6 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useCart } from "@/context/CartContext";
 import type { City, CityId } from "@/lib/types";
 
 const STORAGE_KEY = "tv-city";
@@ -37,7 +36,6 @@ export function CityProvider({
   defaultCityId?: CityId;
   children: React.ReactNode;
 }) {
-  const { clear: clearCart } = useCart();
   const [cityId, setCityIdState] = useState<CityId>(defaultCityId);
   const [isManual, setIsManual] = useState(false);
   const [geoPromptOpen, setGeoPromptOpen] = useState(false);
@@ -58,7 +56,6 @@ export function CityProvider({
       }
       setHydrated(true);
       if (!manual && !saved) {
-        // Soft geo offer after a short delay — never aggressive on first paint
         timeoutId = window.setTimeout(() => setGeoPromptOpen(true), 2200);
       }
     });
@@ -69,22 +66,14 @@ export function CityProvider({
     };
   }, [cities]);
 
-  const setCityId = useCallback(
-    (id: CityId, manual = true) => {
-      setCityIdState((prev) => {
-        if (manual && prev !== id) {
-          queueMicrotask(() => clearCart());
-        }
-        return id;
-      });
-      localStorage.setItem(STORAGE_KEY, id);
-      if (manual) {
-        setIsManual(true);
-        localStorage.setItem(MANUAL_KEY, "1");
-      }
-    },
-    [clearCart],
-  );
+  const setCityId = useCallback((id: CityId, manual = true) => {
+    setCityIdState(id);
+    localStorage.setItem(STORAGE_KEY, id);
+    if (manual) {
+      setIsManual(true);
+      localStorage.setItem(MANUAL_KEY, "1");
+    }
+  }, []);
 
   const city = useMemo(
     () => cities.find((c) => c.city_id === cityId) ?? cities[0],

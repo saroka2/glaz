@@ -25,6 +25,8 @@ export interface City {
   two_gis_widget: string;
   messenger_telegram: string;
   messenger_whatsapp: string;
+  /** Invite/profile URL from Max app (`max.ru/u/…`). Phone deep-links don't exist. */
+  messenger_max: string;
   studio_photo: string;
   is_active: boolean;
 }
@@ -130,19 +132,29 @@ export interface CartLineItem {
   qty: number;
 }
 
+export type BookingType = "studio" | "outbound";
+
 export interface ApplicationPayload {
+  /** Studio walk-in vs on-location / event */
+  booking_type: BookingType;
   city: CityId;
+  /** Human-readable request type / selected format */
   service: string;
   product?: string;
-  /** Multi-select cart lines for the application */
+  /** @deprecated Cart removed from UX — kept optional for Bitrix legacy notes */
   cart_items?: CartLineItem[];
   customer_name: string;
   phone: string;
   email: string;
-  preferred_date: string;
-  preferred_time: string;
-  participants_count: number;
+  preferred_date?: string;
+  preferred_time?: string;
+  /** Guests for outbound; unused for studio */
+  participants_count?: number;
   comment?: string;
+  /** Venue / address for outbound */
+  venue?: string;
+  /** Event kind for outbound */
+  event_type?: string;
   /** Отдельное согласие на обработку ПДн (ст. 9 152-ФЗ) */
   consent: boolean;
   /** Акцепт публичной оферты — отдельно от согласия на ПДн */

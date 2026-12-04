@@ -6,7 +6,7 @@ import { legalOperator } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Публичная оферта",
   description:
-    "Публичная оферта на оказание услуг макрофотографии радужки «Точка взгляда».",
+    "Публичная оферта на оказание услуг макрофотографии радужки «Твой взгляд».",
 };
 
 export default function OfferPage() {

@@ -38,7 +38,7 @@ export function Contacts() {
               <Image
                 key={city.studio_photo}
                 src={city.studio_photo || "/images/eyes/gallery/eye-01.webp"}
-                alt={`Студия Точка взгляда — ${city.city_name}`}
+                alt={`Студия Твой взгляд — ${city.city_name}`}
                 fill
                 className="object-cover object-center"
                 sizes="(max-width:1024px) 100vw, 50vw"

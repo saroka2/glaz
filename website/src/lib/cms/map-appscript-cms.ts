@@ -83,6 +83,10 @@ function mapCity(cityId: CityId, branch: Dict | undefined, fallback: City): City
     two_gis_widget: pick(branch, "two_gis_widget_id") || fallback.two_gis_widget,
     messenger_telegram: pick(branch, "telegram_url") || fallback.messenger_telegram,
     messenger_whatsapp: pick(branch, "whatsapp_url") || fallback.messenger_whatsapp,
+    messenger_max:
+      pick(branch, "max_url", "messenger_max") ||
+      fallback.messenger_max ||
+      "",
     studio_photo: (() => {
       const fromSheet = pick(branch, "photo_main");
       // Bust old cached asset; sheet may still say ekb-studio.jpg
@@ -161,7 +165,34 @@ function mapGallery(rows: Dict[] | undefined): GalleryItem[] {
       (g.placement === "info" || Boolean(g.video_url) || g.category === "info"),
   );
 
-  return [...fromSheet, ...extras];
+  // Sheet rows reuse the same IDs as editorial info covers, but drop
+  // video / carousel / placement. Prefer the catalog info metadata.
+  const mockById = new Map(mockGallery.map((g) => [g.id, g]));
+  const merged = [...fromSheet, ...extras].map((item) => {
+    const mock = mockById.get(item.id);
+    if (!mock) return item;
+    const isInfo =
+      mock.placement === "info" ||
+      mock.category === "info" ||
+      Boolean(mock.video_url) ||
+      Boolean(mock.carousel_ids?.length);
+    if (!isInfo) return item;
+    return {
+      ...item,
+      title: mock.title || item.title,
+      category: mock.category === "info" ? "info" : item.category,
+      placement: mock.placement ?? "info",
+      image_url: mock.image_url || item.image_url,
+      thumbnail_url: mock.thumbnail_url || item.thumbnail_url,
+      width: mock.width || item.width,
+      height: mock.height || item.height,
+      video_url: mock.video_url ?? item.video_url,
+      video_start_delay_ms: mock.video_start_delay_ms ?? item.video_start_delay_ms,
+      carousel_ids: mock.carousel_ids ?? item.carousel_ids,
+    };
+  });
+
+  return merged;
 }
 
 /** Sheet «Блок» / category → keys used by BookingForm PRODUCT_GROUPS */

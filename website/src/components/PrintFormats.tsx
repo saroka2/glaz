@@ -107,10 +107,10 @@ export function PrintFormats() {
           />
         </Reveal>
 
-        <div className="relative mt-10">
+        <div className="relative mt-10 overflow-x-clip">
           <div
             ref={scrollerRef}
-            className="format-carousel flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-visible py-8 -my-6 scrollbar-none md:gap-6"
+            className="format-carousel flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden py-8 -my-6 scrollbar-none md:gap-6"
             tabIndex={0}
             aria-roledescription="carousel"
             aria-label="Форматы печати"

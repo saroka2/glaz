@@ -30,7 +30,7 @@ export function Outbound() {
                 description="Можем приехать на свадьбу, день рождения или корпоратив — если формат согласован заранее. Город, оборудование и стоимость обсуждаются индивидуально; заявка не подтверждает выезд автоматически."
               />
               <div className="mt-8">
-                <Button href="#booking" variant="solid">
+                <Button href="#booking-outbound" variant="solid">
                   Обсудить выезд
                 </Button>
               </div>

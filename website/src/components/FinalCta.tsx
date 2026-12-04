@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/Reveal";
 import type { HomepageContent } from "@/lib/types";
 
-/** Full-bleed video CTA — Hero/Concept soft vignette, text stays readable. */
+/** Full-bleed video CTA — Hero/Gallery soft vignette, text stays readable. */
 export function FinalCta({ content }: { content: HomepageContent }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -71,7 +71,7 @@ export function FinalCta({ content }: { content: HomepageContent }) {
           <div className="mx-auto mb-6 flex justify-center" aria-hidden="true">
             <span className="optical-mark" style={{ width: 22, height: 22 }} />
           </div>
-          <h2 className="display mx-auto max-w-3xl text-balance text-[clamp(2.4rem,6vw,4.8rem)] text-pearl [text-shadow:0_2px_28px_rgba(0,0,0,0.85),0_0_48px_rgba(0,0,0,0.45)]">
+          <h2 className="display-lobster mx-auto max-w-3xl text-balance text-[clamp(2.4rem,6vw,4.8rem)] text-pearl [text-shadow:0_2px_28px_rgba(0,0,0,0.85),0_0_48px_rgba(0,0,0,0.45)]">
             {content.final_cta_title}
           </h2>
           <div className="mt-10 flex justify-center">

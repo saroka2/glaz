@@ -143,8 +143,16 @@ export async function fetchAllFromSheets(): Promise<SheetsBundle> {
   return data;
 }
 
+/**
+ * Default: local mock only (site is autonomous).
+ * Opt-in live Sheets: CMS_MODE=sheets AND GOOGLE_SHEETS_ENABLED=true.
+ */
 export async function getContentWithFallback(): Promise<SheetsBundle> {
-  if (process.env.GOOGLE_SHEETS_ENABLED !== "true") {
+  const sheetsOn =
+    process.env.CMS_MODE === "sheets" &&
+    process.env.GOOGLE_SHEETS_ENABLED === "true";
+
+  if (!sheetsOn) {
     return mockBundle();
   }
 

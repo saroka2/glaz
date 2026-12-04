@@ -4,28 +4,50 @@ import { useEffect, useState } from "react";
 
 export type ViewportMode = "mobile" | "tablet" | "desktop";
 
+/** Keep in sync with globals.css max-width: 767px and layout viewport script. */
+export const MOBILE_MAX_PX = 767;
+
 function resolveMode(width: number): ViewportMode {
-  if (width < 768) return "mobile";
+  if (width <= MOBILE_MAX_PX) return "mobile";
   if (width < 1100) return "tablet";
   return "desktop";
 }
 
-function getInitialMode(): ViewportMode {
-  if (typeof window === "undefined") return "desktop";
+function modeFromDom(): ViewportMode {
+  const vp = document.documentElement.getAttribute("data-vp");
+  if (vp === "mobile") return "mobile";
   return resolveMode(window.innerWidth);
 }
 
+function syncDataVp(width: number) {
+  document.documentElement.setAttribute(
+    "data-vp",
+    width <= MOBILE_MAX_PX ? "mobile" : "wide",
+  );
+}
+
+/**
+ * Stable SSR/client first paint (`desktop` stub), then real mode after mount.
+ * HomeShell must wait for `ready` so phone never hydrates a mismatched tree.
+ */
 export function useViewportMode() {
-  const [mode, setMode] = useState<ViewportMode>(getInitialMode);
+  const [mode, setMode] = useState<ViewportMode>("desktop");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const update = () => setMode(resolveMode(window.innerWidth));
+    const update = () => {
+      syncDataVp(window.innerWidth);
+      setMode(modeFromDom());
+    };
+    update();
+    setReady(true);
     window.addEventListener("resize", update, { passive: true });
     return () => window.removeEventListener("resize", update);
   }, []);
 
   return {
     mode,
+    ready,
     isMobile: mode === "mobile",
     isTablet: mode === "tablet",
     isDesktop: mode === "desktop",

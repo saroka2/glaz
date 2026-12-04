@@ -78,10 +78,9 @@ export function Hero({
     setOpacity(b, 0);
     a.currentTime = 0;
     b.currentTime = 0;
-
-    a.play().catch(() => {
-      /* autoplay may be blocked — poster remains */
-    });
+    // Keep first frame dark under intro — don't fight the opening ritual for bandwidth.
+    setOpacity(a, 0);
+    setOpacity(b, 0);
 
     const onTimeUpdate = () => {
       if (cancelled || swappingRef.current) return;
@@ -133,11 +132,26 @@ export function Hero({
       });
     };
 
-    a.addEventListener("timeupdate", onTimeUpdate);
-    b.addEventListener("timeupdate", onTimeUpdate);
+    const startLoop = () => {
+      if (cancelled) return;
+      setOpacity(a, 0.8);
+      a.play().catch(() => {
+        /* autoplay may be blocked — poster remains */
+      });
+      a.addEventListener("timeupdate", onTimeUpdate);
+      b.addEventListener("timeupdate", onTimeUpdate);
+    };
+
+    const introDone = document.documentElement.dataset.intro === "done";
+    if (introDone) {
+      startLoop();
+    } else {
+      window.addEventListener("site-intro-done", startLoop, { once: true });
+    }
 
     return () => {
       cancelled = true;
+      window.removeEventListener("site-intro-done", startLoop);
       a.removeEventListener("timeupdate", onTimeUpdate);
       b.removeEventListener("timeupdate", onTimeUpdate);
       gsap.killTweensOf([a, b]);
@@ -152,53 +166,14 @@ export function Hero({
       gsap.set(root.querySelectorAll("[data-hero]"), {
         opacity: 1,
         y: 0,
-        clearProps: "clipPath,x,y",
+        filter: "none",
+        clearProps: "clipPath,x,y,filter",
       });
       return;
     }
 
-    const ctx = gsap.context(() => {
-      // Lead: media. Support: title+sub together, then CTA. One wave, not a queue.
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      if (isMobile) {
-        tl.fromTo(
-          "[data-hero=media]",
-          { opacity: 0, scale: 1.04 },
-          { opacity: 1, scale: 1, duration: 0.7 },
-        )
-          .fromTo(
-            "[data-hero=title], [data-hero=sub]",
-            { opacity: 0, y: 14 },
-            { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 },
-            "-=0.28",
-          )
-          .fromTo(
-            "[data-hero=cta]",
-            { opacity: 0, y: 8 },
-            { opacity: 1, y: 0, duration: 0.4 },
-            "-=0.22",
-          );
-      } else {
-        tl.fromTo(
-          "[data-hero=media]",
-          { opacity: 0, scale: 1.08 },
-          { opacity: 1, scale: 1, duration: 0.95 },
-        )
-          .fromTo(
-            "[data-hero=title], [data-hero=sub]",
-            { opacity: 0, y: 22 },
-            { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 },
-            "-=0.4",
-          )
-          .fromTo(
-            "[data-hero=cta]",
-            { opacity: 0, y: 10 },
-            { opacity: 1, y: 0, duration: 0.45 },
-            "-=0.28",
-          );
-      }
-    }, root);
-
+    let cancelled = false;
+    let ctx: gsap.Context | null = null;
     const media = root.querySelector<HTMLElement>("[data-hero=media]");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const onMove = (e: PointerEvent) => {
@@ -214,11 +189,61 @@ export function Hero({
         overwrite: "auto",
       });
     };
-    if (!isMobile) root.addEventListener("pointermove", onMove);
+
+    let started = false;
+    let safety = 0;
+    const playEntrance = () => {
+      if (cancelled || started) return;
+      started = true;
+      window.clearTimeout(safety);
+      ctx = gsap.context(() => {
+        // Soft rise: blur + Y, staggered. Lead = media.
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        const yTitle = isMobile ? 18 : 36;
+        const yCta = isMobile ? 12 : 16;
+        tl.fromTo(
+          "[data-hero=media]",
+          { opacity: 0, scale: isMobile ? 1.04 : 1.08 },
+          { opacity: 1, scale: 1, duration: isMobile ? 0.75 : 1.05 },
+        )
+          .fromTo(
+            "[data-hero=title]",
+            { opacity: 0, y: yTitle, filter: "blur(12px)" },
+            { opacity: 1, y: 0, filter: "blur(0px)", duration: isMobile ? 0.7 : 1.05 },
+            "-=0.45",
+          )
+          .fromTo(
+            "[data-hero=sub]",
+            { opacity: 0, y: yTitle * 0.7, filter: "blur(10px)" },
+            { opacity: 1, y: 0, filter: "blur(0px)", duration: isMobile ? 0.55 : 0.85 },
+            "-=0.7",
+          )
+          .fromTo(
+            "[data-hero=cta]",
+            { opacity: 0, y: yCta, filter: "blur(6px)" },
+            { opacity: 1, y: 0, filter: "blur(0px)", duration: isMobile ? 0.45 : 0.6 },
+            "-=0.5",
+          );
+      }, root);
+      if (!isMobile) root.addEventListener("pointermove", onMove);
+    };
+
+    // Never leave hero text stuck at opacity:0 if intro event is missed.
+    const introDone = document.documentElement.dataset.intro === "done";
+    if (introDone) {
+      playEntrance();
+    } else {
+      window.addEventListener("site-intro-done", playEntrance, { once: true });
+      // Code intro ~3.5–5s at 0.85–1.25×; keep veiled until event or failsafe.
+      safety = window.setTimeout(playEntrance, 8000);
+    }
 
     return () => {
+      cancelled = true;
+      window.clearTimeout(safety);
+      window.removeEventListener("site-intro-done", playEntrance);
       root.removeEventListener("pointermove", onMove);
-      ctx.revert();
+      ctx?.revert();
     };
   }, [isMobile, reducedMotion]);
 
@@ -242,7 +267,7 @@ export function Hero({
           {reducedMotion ? (
             <Image
               src={content.hero_image}
-              alt="Макрофотография радужки глаза — работа студии Точка взгляда"
+              alt="Макрофотография радужки глаза — работа студии Твой взгляд"
               fill
               priority
               sizes="100vw"
@@ -262,7 +287,7 @@ export function Hero({
                 playsInline
                 preload="auto"
                 poster={content.hero_image}
-                aria-label="Видео макросъёмки радужки — студия Точка взгляда"
+                aria-label="Видео макросъёмки радужки — студия Твой взгляд"
               />
               <video
                 ref={videoBRef}

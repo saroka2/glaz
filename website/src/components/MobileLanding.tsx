@@ -2,14 +2,13 @@
 
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
-import { Concept } from "@/components/Concept";
 import { Gallery } from "@/components/Gallery";
 import { InfoHighlights } from "@/components/InfoHighlights";
 import { Services } from "@/components/Services";
 import { PrintFormats } from "@/components/PrintFormats";
 import { Process } from "@/components/Process";
+import { ProcessOutboundBand } from "@/components/ProcessOutboundBand";
 import { Certificates } from "@/components/Certificates";
-import { Outbound } from "@/components/Outbound";
 import { Reviews } from "@/components/Reviews";
 import { Faq } from "@/components/Faq";
 import { Contacts } from "@/components/Contacts";
@@ -29,7 +28,6 @@ export function MobileLanding({ content }: { content: SheetsBundle }) {
       <main id="main">
         <MobileCityBar />
         <Hero content={content.homepage} variant="mobile" />
-        <Concept />
         <Gallery items={content.gallery} variant="mobile" />
         <Services services={content.services} products={content.products} />
         <PrintFormats />
@@ -37,11 +35,14 @@ export function MobileLanding({ content }: { content: SheetsBundle }) {
         <Contacts />
         <FinalCta content={content.homepage} />
         <InfoHighlights items={content.gallery} variant="mobile" />
-        <Process steps={content.processSteps} />
-        {content.settings.outbound_shooting_enabled ? <Outbound /> : null}
+        {content.settings.outbound_shooting_enabled ? (
+          <ProcessOutboundBand steps={content.processSteps} />
+        ) : (
+          <Process steps={content.processSteps} />
+        )}
         <Reviews config={content.reviewsConfig} />
         <Faq items={content.faq} />
-        <BookingForm services={content.services} products={content.products} />
+        <BookingForm services={content.services} />
       </main>
       <Footer cities={content.cities} />
       <GeoPrompt />

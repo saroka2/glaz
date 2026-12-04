@@ -4,14 +4,12 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CitySwitcher } from "@/components/CitySwitcher";
-import { CartButton } from "@/components/CartDrawer";
 import { Button } from "@/components/ui/Button";
 
 const links = [
-  { href: "#concept", label: "Концепция" },
   { href: "#gallery", label: "Галерея" },
-  { href: "#know", label: "Важно знать" },
   { href: "#services", label: "Услуги" },
+  { href: "#know", label: "Важно знать" },
   { href: "#process", label: "Процесс" },
   { href: "#contacts", label: "Контакты" },
 ];
@@ -47,7 +45,11 @@ export function Header({ compact = false }: { compact?: boolean }) {
           compact ? "h-14" : "h-[var(--header-h)]"
         }`}
       >
-        <a href="#top" className="flex items-center focus-ring rounded-sm min-w-0">
+        <a
+          href="#top"
+          aria-label="Твой взгляд"
+          className="flex items-center focus-ring rounded-sm min-w-0"
+        >
           <BrandLogo size={compact ? "sm" : "md"} priority />
         </a>
 
@@ -66,7 +68,6 @@ export function Header({ compact = false }: { compact?: boolean }) {
         )}
 
         <div className="flex items-center gap-2">
-          <CartButton className={compact ? "" : "hidden sm:inline-flex"} />
           {!compact && (
             <>
               <div className="hidden md:block">
@@ -113,12 +114,9 @@ export function Header({ compact = false }: { compact?: boolean }) {
                   </a>
                 ))}
               </nav>
-              <div className="flex gap-2">
-                <CartButton className="flex-1 justify-center sm:hidden" />
-                <Button href="#booking" onClick={() => setOpen(false)} className="flex-1">
-                  Записаться
-                </Button>
-              </div>
+              <Button href="#booking" onClick={() => setOpen(false)} className="w-full">
+                Записаться
+              </Button>
             </div>
           </motion.div>
         )}
