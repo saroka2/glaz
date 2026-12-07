@@ -9,7 +9,7 @@ export type GalleryCategory =
   | "products"
   | "info";
 
-export type GalleryPlacement = "gallery" | "info";
+type GalleryPlacement = "gallery" | "info";
 
 export interface City {
   city_id: CityId;
@@ -28,6 +28,8 @@ export interface City {
   /** Invite/profile URL from Max app (`max.ru/u/…`). Phone deep-links don't exist. */
   messenger_max: string;
   studio_photo: string;
+  /** Optional looping studio clip shown instead of still photo */
+  studio_video?: string;
   is_active: boolean;
 }
 
@@ -62,6 +64,8 @@ export interface GalleryItem {
   category: GalleryCategory;
   city_id: CityId | "all";
   image_url: string;
+  /** ~1200px grid preview — sharper than thumb, lighter than full */
+  preview_url: string;
   thumbnail_url: string;
   width: number;
   height: number;
@@ -86,16 +90,64 @@ export interface HomepageContent {
   final_cta_button: string;
 }
 
-export interface CertificateItem {
+export type CertificateShootType = "individual" | "pair" | "family";
+
+/**
+ * Text field printed over a certificate design. All coordinates are in the
+ * design's own pixel space (`CertificateDesign.width` × `height`); `y` is the
+ * baseline of the first line, i.e. just above the printed rule.
+ */
+export interface CertificateTextBox {
+  x: number;
+  y: number;
+  width: number;
+  fontSize: number;
+  minFontSize: number;
+  color: string;
+  align: "left" | "center";
+  /** Distance between printed rules; only for multi-line boxes. */
+  lineGap?: number;
+  maxLines?: number;
+}
+
+export interface CertificateDesign {
   id: string;
-  city_id: CityId | "all";
+  name: string;
+  image_url: string;
+  thumb_url: string;
+  width: number;
+  height: number;
+  nominal: CertificateTextBox;
+  message: CertificateTextBox;
+  code: CertificateTextBox;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface CertificateDenomination {
+  id: string;
+  /** `null` — свободная сумма, которую вводит покупатель */
+  amount: number | null;
+  label: string;
+  hint: string;
+  sort_order: number;
+}
+
+export interface CertificateShootOption {
+  id: CertificateShootType;
   name: string;
   description: string;
   image_url: string;
-  price: number | null;
-  format: string;
-  is_active: boolean;
-  sort_order: number;
+}
+
+export interface CertificateConfig {
+  designs: CertificateDesign[];
+  denominations: CertificateDenomination[];
+  shootTypes: CertificateShootOption[];
+  minAmount: number;
+  maxAmount: number;
+  amountStep: number;
+  messageMaxLength: number;
 }
 
 export interface ProcessStep {
@@ -121,18 +173,7 @@ export interface ReviewsConfig {
   rating_placeholder: string;
 }
 
-export type CartItemKind = "service" | "product";
-
-export interface CartLineItem {
-  id: string;
-  kind: CartItemKind;
-  name: string;
-  price: number | null;
-  image_url?: string;
-  qty: number;
-}
-
-export type BookingType = "studio" | "outbound";
+export type BookingType = "studio" | "outbound" | "certificate";
 
 export interface ApplicationPayload {
   /** Studio walk-in vs on-location / event */
@@ -141,8 +182,6 @@ export interface ApplicationPayload {
   /** Human-readable request type / selected format */
   service: string;
   product?: string;
-  /** @deprecated Cart removed from UX — kept optional for Bitrix legacy notes */
-  cart_items?: CartLineItem[];
   customer_name: string;
   phone: string;
   email: string;
@@ -161,4 +200,13 @@ export interface ApplicationPayload {
   offer_accepted: boolean;
   consent_version?: string;
   offer_version?: string;
+  certificate_design_id?: string;
+  certificate_shoot_type?: CertificateShootType;
+  certificate_amount?: number;
+  certificate_message?: string;
+  recipient_name?: string;
+  /** Если указан — администратор отправит сертификат получателю */
+  recipient_email?: string;
+  /** YYYY-MM-DD, дата отправки получателю */
+  delivery_date?: string;
 }

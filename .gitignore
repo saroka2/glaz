@@ -26,14 +26,11 @@
 *.avi
 !website/public/videos/*.mp4
 !website/public/videos/*.mov
-
-# vendor skill dumps (not part of the product)
-agent-skills-main/
-skills-main/
+# tg-inbox (temporary) — delete this block when removing tg-inbox/
+tg-inbox/.env
+tg-inbox/node_modules/
+tg-inbox/inbox/
 
 # IDE
 .cursor/
 .vscode/
-
-# local nested-repo backup (do not push)
-_website_git_backup/

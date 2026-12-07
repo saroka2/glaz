@@ -345,21 +345,6 @@
     "placement": "gallery"
   },
   {
-    "id": "eye-07",
-    "src": "/images/eyes/gallery/eye-07.webp",
-    "thumb": "/images/eyes/gallery/eye-07-thumb.webp",
-    "hero": null,
-    "width": 1908,
-    "height": 2560,
-    "ratio": 0.745,
-    "category": "products",
-    "role": "gallery",
-    "title": "3D-стикер с радужкой",
-    "is_active": true,
-    "sort_order": 64,
-    "placement": "gallery"
-  },
-  {
     "id": "eye-09",
     "src": "/images/eyes/gallery/eye-09.webp",
     "thumb": "/images/eyes/gallery/eye-09-thumb.webp",

@@ -17,21 +17,19 @@ import { FinalCta } from "@/components/FinalCta";
 import { Footer } from "@/components/Footer";
 import { GeoPrompt } from "@/components/GeoPrompt";
 import { MobileStickyBook } from "@/components/MobileStickyBook";
-import { MobileCityBar } from "@/components/MobileCityBar";
-import type { SheetsBundle } from "@/lib/cms/sheets-adapter";
+import type { SiteContent } from "@/lib/cms";
 
 /** Phone-first composition: vertical rhythm, touch targets, light motion. */
-export function MobileLanding({ content }: { content: SheetsBundle }) {
+export function MobileLanding({ content }: { content: SiteContent }) {
   return (
     <div className="mobile-experience pb-24" data-experience="mobile">
       <Header compact />
       <main id="main">
-        <MobileCityBar />
         <Hero content={content.homepage} variant="mobile" />
         <Gallery items={content.gallery} variant="mobile" />
         <Services services={content.services} products={content.products} />
         <PrintFormats />
-        <Certificates items={content.certificates} />
+        <Certificates config={content.certificates} />
         <Contacts />
         <FinalCta content={content.homepage} />
         <InfoHighlights items={content.gallery} variant="mobile" />

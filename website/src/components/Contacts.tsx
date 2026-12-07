@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { toast } from "sonner";
 import { useCity } from "@/context/CityContext";
 import { CitySwitcher } from "@/components/CitySwitcher";
 import { SectionHeading } from "@/components/SectionHeading";
+import { SectionAtmosphere } from "@/components/SectionAtmosphere";
 import { Reveal } from "@/components/Reveal";
 import { settings } from "@/lib/cms/mock-data";
 
@@ -12,12 +14,42 @@ function isPlaceholder(value: string) {
   return !value || value.includes("[") || value.includes("заполнить");
 }
 
+function phoneDigits(phone: string) {
+  return phone.replace(/\D/g, "");
+}
+
 export function Contacts() {
   const { city } = useCity();
+  const reduceMotion = useReducedMotion();
+  const digits = phoneDigits(city.phone || "");
+  const telegram =
+    city.messenger_telegram?.trim() ||
+    (digits ? `https://t.me/+${digits}` : "");
+  const max = city.messenger_max?.trim() || "";
+  const showVideo = Boolean(city.studio_video) && !reduceMotion;
+  const studioAlt = `Студия Твой взгляд — ${city.city_name}`;
+  const studioPhoto = city.studio_photo || "/images/eyes/gallery/eye-01.webp";
+
+  async function copyMaxPhone() {
+    try {
+      await navigator.clipboard.writeText(city.phone);
+      toast.message("Номер скопирован", {
+        description: `Max · ${city.city_name}: Контакты → Найти по номеру`,
+      });
+    } catch {
+      toast.message(city.phone, {
+        description: "Скопируйте номер и найдите в Max",
+      });
+    }
+  }
 
   return (
-    <section id="contacts" className="section-pad border-t border-[var(--hairline)]">
-      <div className="container-page">
+    <section
+      id="contacts"
+      className="section-pad relative overflow-hidden border-t border-[var(--hairline)]"
+    >
+      <SectionAtmosphere place="end" />
+      <div className="container-page relative z-[1]">
         <Reveal mode="once">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading title="Где мы снимаем" />
@@ -34,16 +66,31 @@ export function Contacts() {
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
             className="mt-12 grid gap-8 lg:grid-cols-2"
           >
-            <div className="relative min-h-72 overflow-hidden bg-graphite">
-              <Image
-                key={city.studio_photo}
-                src={city.studio_photo || "/images/eyes/gallery/eye-01.webp"}
-                alt={`Студия Твой взгляд — ${city.city_name}`}
-                fill
-                className="object-cover object-center"
-                sizes="(max-width:1024px) 100vw, 50vw"
-                priority
-              />
+            <div className="media-frame media-frame-studio">
+              {showVideo ? (
+                <video
+                  key={city.studio_video}
+                  className="absolute inset-0 h-full w-full object-cover object-[center_42%]"
+                  src={city.studio_video}
+                  poster={city.studio_photo || undefined}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label={studioAlt}
+                />
+              ) : (
+                <Image
+                  key={studioPhoto}
+                  src={studioPhoto}
+                  alt={studioAlt}
+                  fill
+                  className="object-cover object-[center_42%]"
+                  sizes="(max-width:1024px) 100vw, 50vw"
+                  priority
+                />
+              )}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-void via-void/70 to-transparent px-4 pb-4 pt-16">
                 <p className="text-sm text-pearl">{city.city_name}</p>
               </div>
@@ -74,7 +121,11 @@ export function Contacts() {
                 </div>
                 <div>
                   <dt className="text-mist">Email</dt>
-                  <dd className="mt-1 text-base text-pearl break-all">{city.email}</dd>
+                  <dd className="mt-1 text-base text-pearl break-all">
+                    <a href={`mailto:${city.email}`} className="focus-ring rounded-sm">
+                      {city.email}
+                    </a>
+                  </dd>
                 </div>
                 {settings.instagram_url ? (
                   <div>
@@ -94,20 +145,44 @@ export function Contacts() {
               </dl>
 
               <div className="mt-8 flex flex-wrap gap-3">
+                {telegram ? (
+                  <a
+                    href={telegram}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-solid rounded-full px-5 py-3 text-sm focus-ring"
+                  >
+                    Telegram
+                  </a>
+                ) : null}
+                {max ? (
+                  <a
+                    href={max}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-ghost rounded-full px-5 py-3 text-sm focus-ring"
+                  >
+                    Max
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn-ghost rounded-full px-5 py-3 text-sm focus-ring"
+                    onClick={copyMaxPhone}
+                  >
+                    Max — скопировать номер
+                  </button>
+                )}
                 {city.map_url ? (
                   <a
                     href={city.map_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="btn-solid rounded-full px-5 py-3 text-sm focus-ring"
+                    className="btn-ghost rounded-full px-5 py-3 text-sm focus-ring"
                   >
-                    Построить маршрут
+                    Маршрут
                   </a>
-                ) : (
-                  <span className="rounded-full border border-[var(--hairline)] px-5 py-3 text-sm text-mist">
-                    Карта / маршрут — после координат
-                  </span>
-                )}
+                ) : null}
                 {city.two_gis_url ? (
                   <a
                     href={city.two_gis_url}

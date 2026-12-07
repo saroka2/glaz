@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 export type ViewportMode = "mobile" | "tablet" | "desktop";
 
 /** Keep in sync with globals.css max-width: 767px and layout viewport script. */
-export const MOBILE_MAX_PX = 767;
+const MOBILE_MAX_PX = 767;
 
 function resolveMode(width: number): ViewportMode {
   if (width <= MOBILE_MAX_PX) return "mobile";
@@ -39,8 +39,10 @@ export function useViewportMode() {
       syncDataVp(window.innerWidth);
       setMode(modeFromDom());
     };
+    /* eslint-disable react-hooks/set-state-in-effect -- real viewport after SSR desktop stub */
     update();
     setReady(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
     window.addEventListener("resize", update, { passive: true });
     return () => window.removeEventListener("resize", update);
   }, []);

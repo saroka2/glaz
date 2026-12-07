@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
+import { SectionAtmosphere } from "@/components/SectionAtmosphere";
 
 const FORMATS = [
   {
@@ -26,6 +27,13 @@ const FORMATS = [
     width: "21 см",
     height: "29 см",
     src: "/images/products/format-a4.webp",
+  },
+  {
+    id: "a3",
+    label: "A3",
+    width: "30 см",
+    height: "42 см",
+    src: "/images/products/format-a3.webp",
   },
   {
     id: "polaroid",
@@ -98,8 +106,12 @@ export function PrintFormats() {
   }
 
   return (
-    <section id="formats" className="section-pad border-t border-[var(--hairline)]">
-      <div className="container-page">
+    <section
+      id="formats"
+      className="section-pad relative overflow-hidden border-t border-[var(--hairline)]"
+    >
+      <SectionAtmosphere place="end" />
+      <div className="container-page relative z-[1]">
         <Reveal mode="once">
           <SectionHeading
             title="Форматы печати"
@@ -135,15 +147,15 @@ export function PrintFormats() {
                 data-format-card
                 aria-label={`${f.label}, ${f.width} × ${f.height}`}
                 aria-current={index === i ? "true" : undefined}
-                className="format-card relative w-[72%] max-w-sm shrink-0 snap-center overflow-hidden rounded-sm border border-[var(--hairline)] bg-graphite sm:w-[52%] md:w-[38%] lg:w-[30%]"
+                className="format-card relative w-[68%] max-w-sm shrink-0 snap-center overflow-hidden rounded-sm border border-[var(--hairline)] bg-graphite sm:w-[52%] md:w-[38%] lg:w-[30%]"
               >
-                <div className="relative aspect-[4/5]">
+                <div className="media-frame format-media-frame">
                   <Image
                     src={f.src}
                     alt={`${f.label} — ${f.width} × ${f.height}`}
                     fill
-                    className="object-cover"
-                    sizes="(max-width:768px) 72vw, 30vw"
+                    className="object-cover object-center"
+                    sizes="(max-width:768px) 46vw, 30vw"
                   />
                 </div>
                 <div className="flex items-baseline justify-between gap-3 border-t border-[var(--hairline)] px-4 py-3">

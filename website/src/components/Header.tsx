@@ -48,12 +48,16 @@ export function Header({ compact = false }: { compact?: boolean }) {
         <a
           href="#top"
           aria-label="Твой взгляд"
-          className="flex items-center focus-ring rounded-sm min-w-0"
+          className="flex shrink-0 items-center focus-ring rounded-sm min-w-0"
         >
           <BrandLogo size={compact ? "sm" : "md"} priority />
         </a>
 
-        {!compact && (
+        {compact ? (
+          <div className="min-w-0 flex-1 px-1">
+            <CitySwitcher dense fullWidth />
+          </div>
+        ) : (
           <nav className="hidden lg:flex items-center gap-7 text-sm text-mist">
             {links.map((link) => (
               <a
@@ -67,7 +71,7 @@ export function Header({ compact = false }: { compact?: boolean }) {
           </nav>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {!compact && (
             <>
               <div className="hidden md:block">
@@ -101,7 +105,7 @@ export function Header({ compact = false }: { compact?: boolean }) {
             className="border-t border-[var(--hairline)] bg-void/95 backdrop-blur-xl lg:hidden"
           >
             <div className="container-page flex flex-col gap-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-              <CitySwitcher fullWidth />
+              {!compact ? <CitySwitcher fullWidth /> : null}
               <nav className="flex flex-col gap-1 text-lg">
                 {links.map((link) => (
                   <a

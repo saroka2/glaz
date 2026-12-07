@@ -17,10 +17,13 @@ type AtmospherePlace = "start" | "mid" | "end";
 export function SectionAtmosphere({
   place = "start",
   scrollDrive = false,
+  soft = false,
 }: {
   place?: AtmospherePlace;
   /** When true, parallax shells follow the nearest section ancestor's scroll. */
   scrollDrive?: boolean;
+  /** Lighter veil/nebula so stars read over full-bleed video without muddying it. */
+  soft?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -100,6 +103,7 @@ export function SectionAtmosphere({
       className="section-atmosphere"
       data-place={place}
       data-scroll-drive={scrollDrive ? "true" : undefined}
+      data-soft={soft ? "true" : undefined}
       aria-hidden="true"
     >
       <div className="atmosphere-parallax" data-parallax="far">

@@ -15,6 +15,7 @@ import type { GalleryItem } from "@/lib/types";
 import { useCity } from "@/context/CityContext";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
+import { SectionAtmosphere } from "@/components/SectionAtmosphere";
 
 /** Titles that are file/eye placeholders — never as visible captions. */
 function isTechnicalTitle(title: string) {
@@ -95,8 +96,12 @@ export function InfoHighlights({
   const isMobile = variant === "mobile";
 
   return (
-    <section id="know" className="section-pad border-t border-[var(--hairline)]">
-      <div className="container-page">
+    <section
+      id="know"
+      className="section-pad relative overflow-hidden border-t border-[var(--hairline)]"
+    >
+      <SectionAtmosphere place="end" />
+      <div className="container-page relative z-[1]">
         <Reveal mode="once">
           <SectionHeading
             title="Важно знать"
@@ -104,15 +109,19 @@ export function InfoHighlights({
           />
         </Reveal>
 
-        <div className="mt-10 flex flex-col gap-10 md:gap-12">
+        <div
+          className={`mt-10 flex flex-col md:gap-12 ${
+            isMobile ? "info-highlights-gap gap-5" : "gap-10"
+          }`}
+        >
           {rows.map(({ key, cards }) => (
             <Reveal key={key}>
               <div
-                className={`grid gap-6 ${
-                  isMobile || cards.length === 1
-                    ? "grid-cols-1"
-                    : "md:grid-cols-2"
-                } ${cards.length === 1 ? "md:max-w-xl" : ""}`}
+                className={`grid ${
+                  cards.length === 1
+                    ? "grid-cols-1 gap-4 md:max-w-xl md:gap-6"
+                    : "grid-cols-2 gap-3 sm:gap-4 md:gap-6"
+                }`}
               >
                 {cards.map((item) => (
                   <InfoCard
@@ -164,8 +173,8 @@ function InfoCard({
       aria-label={label}
     >
       <div
-        className={`relative isolate overflow-hidden bg-void ${
-          isMobile ? "aspect-[4/5]" : "aspect-[4/5] sm:aspect-[5/6]"
+        className={`media-frame info-media-frame isolate ${
+          isMobile ? "" : "sm:aspect-[5/6]"
         }`}
       >
         {multi ? (
@@ -210,7 +219,7 @@ function InfoCoverImage({
       fill
       className={`object-cover ${portraitBias ? "object-top" : "object-center"}`}
       style={{ transform: "scale(1.12)" }}
-      sizes={isMobile ? "100vw" : "(max-width:1024px) 100vw, 50vw"}
+      sizes="(max-width:768px) 48vw, (max-width:1024px) 50vw, 50vw"
       loading="lazy"
     />
   );

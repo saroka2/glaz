@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import type { City } from "@/lib/types";
@@ -21,16 +21,12 @@ function messengerLinks(city: City) {
   return { whatsapp, telegram, max, digits };
 }
 
-/** City-aware messenger menu for the booking aside. */
+/** City-aware messenger menu for the booking aside. Parent remounts via key={city.city_id}. */
 export function BookingContacts({ city }: { city: City }) {
   const [open, setOpen] = useState(false);
   const reduceMotion = useReducedMotion();
   const panelId = useId();
   const links = messengerLinks(city);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [city.city_id]);
 
   async function copyMaxPhone() {
     try {

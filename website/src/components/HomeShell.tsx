@@ -6,9 +6,9 @@ import { DesktopLanding } from "@/components/DesktopLanding";
 import { MobileLanding } from "@/components/MobileLanding";
 import { SiteIntro } from "@/components/SiteIntro";
 import { useViewportMode } from "@/hooks/useViewportMode";
-import type { SheetsBundle } from "@/lib/cms/sheets-adapter";
+import type { SiteContent } from "@/lib/cms";
 
-export function HomeShell({ content }: { content: SheetsBundle }) {
+export function HomeShell({ content }: { content: SiteContent }) {
   const { isMobile, ready } = useViewportMode();
 
   return (

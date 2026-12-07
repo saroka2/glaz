@@ -248,7 +248,7 @@ export function Hero({
   }, [isMobile, reducedMotion]);
 
   const videoClass = `absolute inset-0 h-full w-full object-cover ${
-    isMobile ? "object-[center_35%]" : "object-center"
+    isMobile ? "object-[center_42%]" : "object-center"
   }`;
 
   return (
@@ -257,8 +257,7 @@ export function Hero({
       id="top"
       className={`relative overflow-hidden ${
         isMobile
-          ? // City bar already clears the fixed header; pull media under the plaque
-            "min-h-[92svh] -mt-2"
+          ? "min-h-[92svh] pt-[var(--header-h)]"
           : "min-h-[100svh] pt-[var(--header-h)]"
       }`}
     >
@@ -272,7 +271,7 @@ export function Hero({
               priority
               sizes="100vw"
               className={`object-cover opacity-80 ${
-                isMobile ? "object-[center_35%]" : "object-center"
+                isMobile ? "object-[center_42%]" : "object-center"
               }`}
             />
           ) : (

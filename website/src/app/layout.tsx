@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Lobster, Manrope, Marck_Script, Pacifico } from "next/font/google";
+import { Cormorant_Garamond, Lobster, Manrope, Marck_Script } from "next/font/google";
 import { AppToaster } from "@/components/AppToaster";
 import "./globals.css";
 
@@ -11,7 +11,7 @@ const display = Cormorant_Garamond({
   display: "swap",
 });
 
-/** Script accents — intro / decorative moments */
+/** Script — handwritten message on gift certificates */
 const marck = Marck_Script({
   variable: "--font-marck",
   subsets: ["latin", "cyrillic"],
@@ -22,13 +22,6 @@ const marck = Marck_Script({
 const lobster = Lobster({
   variable: "--font-lobster",
   subsets: ["latin", "cyrillic"],
-  weight: "400",
-  display: "swap",
-});
-
-const pacifico = Pacifico({
-  variable: "--font-pacifico",
-  subsets: ["latin"],
   weight: "400",
   display: "swap",
 });
@@ -82,7 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="ru"
       data-intro="pending"
-      className={`${display.variable} ${marck.variable} ${lobster.variable} ${pacifico.variable} ${sans.variable} h-full`}
+      className={`${display.variable} ${marck.variable} ${lobster.variable} ${sans.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

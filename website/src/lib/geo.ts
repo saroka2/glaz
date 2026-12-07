@@ -1,7 +1,7 @@
 import type { City, CityId } from "@/lib/types";
 
 /** Haversine distance in kilometers */
-export function distanceKm(
+function distanceKm(
   lat1: number,
   lon1: number,
   lat2: number,

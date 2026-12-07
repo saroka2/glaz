@@ -239,7 +239,7 @@ export function BookingForm({ services }: { services: ServiceItem[] }) {
               </li>
             </ul>
 
-            <BookingContacts city={city} />
+            <BookingContacts key={city.city_id} city={city} />
           </header>
 
           <div className="booking-panel min-w-0">

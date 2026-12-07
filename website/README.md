@@ -1,12 +1,22 @@
-# Точка взгляда — website
+# Сайт студии «Твой взгляд»
 
-Одностраничный коммерческий сайт студии макрофотографии радужки.
+Одностраничный сайт студии макрофотографии радужки в Екатеринбурге и Тюмени. Здесь описано, как запустить сайт, где лежит контент и какие переменные окружения он читает.
 
-## Stack
+## Стек
 
-Next.js 16 · TypeScript · Tailwind CSS 4 · GSAP · Motion
+Сайт собран на Next.js 16 (App Router, Turbopack) и TypeScript. Остальные зависимости:
 
-## Run
+- **Стили**: Tailwind CSS 4 и `src/app/globals.css`
+- **Анимации**: GSAP (появление секций, интро, hero) и Motion (оверлеи, конструктор сертификатов)
+- **Уведомления**: Sonner
+- **Почта**: Nodemailer (Gmail SMTP)
+- **Сертификаты на сервере**: `@resvg/resvg-js` рисует текст, `sharp` склеивает его с макетом и отдаёт JPEG
+
+Next.js 16 отличается от прошлых версий, поэтому перед правками сверяйтесь с `node_modules/next/dist/docs` (см. `AGENTS.md`).
+
+## Запуск
+
+Для разработки установите зависимости и запустите dev-сервер:
 
 ```bash
 cd website
@@ -14,16 +24,50 @@ npm install
 npm run dev
 ```
 
-Откройте [http://localhost:3000](http://localhost:3000).
+Сайт откроется на [localhost:3000](http://localhost:3000). Продакшен-сборка: `npm run build`, затем `npm run start`.
 
-## Docs
+## Контент
 
-- `docs/PROJECT_PLAN.md`
-- `docs/DESIGN_SYSTEM.md`
-- `docs/ASSET_CATALOG.md`
-- `docs/INTEGRATIONS.md`
+Весь контент хранится в коде, админки и внешней CMS нет:
 
-## Content
+- **Услуги, товары, FAQ, города, сертификаты**: `src/lib/cms/mock-data.ts`, отдаёт их `getSiteContent()` из `src/lib/cms/index.ts`
+- **Галерея**: `public/images/eyes/catalog.json` и файлы в `public/images/eyes/`
+- **Юридические тексты и реквизиты**: `src/lib/legal.ts` и страницы `src/app/{consent,privacy,offer,terms}`
 
-Сейчас контент из `src/lib/cms/mock-data.ts` + фото из `public/images/eyes/`.  
-Google Sheets / email / 2ГИС подключаются через `.env.local` (см. `.env.example`).
+Картинки кешируются оптимизатором Next по URL. Если меняете фото, сохраняйте его под новым именем, иначе посетители увидят старую версию.
+
+## Заявки и сертификаты
+
+Обе формы отправляют данные в `POST /api/applications` (`src/app/api/applications/route.ts`). Сервер проверяет поля, отсекает повтор той же заявки в течение 60 секунд и вызывает `sendAdminNotification` из `src/lib/mail.ts`.
+
+Конструктор подарочного сертификата живёт в `src/components/certificates/`. Координаты полей «номинал», «поздравление» и «код» для каждого дизайна заданы в пикселях макета 1024×682 в `mock-data.ts`. Чтобы увидеть рамки этих полей поверх превью, откройте сайт с параметром `?certDebug=1`.
+
+После оформления сервер рисует сертификат с кодом и сохраняет JPEG в `CERTIFICATE_DIR`. Администратор открывает картинку по ссылке `/api/certificates/<номер_заявки>` из письма. Оплаты на сайте нет: администратор связывается с покупателем сам.
+
+## Почта админу
+
+Заявки и сертификаты уходят на `ADMIN_EMAIL` через Gmail SMTP.
+
+1. Включите двухфакторную аутентификацию в Google-аккаунте.
+2. Создайте [пароль приложения](https://myaccount.google.com/apppasswords) для «Почта».
+3. В `.env.local` (или в Environment Variables на Vercel) заполните:
+
+```env
+ADMIN_EMAIL=your_admin@gmail.com
+MAIL_PROVIDER=gmail
+SMTP_USER=your_admin@gmail.com
+SMTP_PASS=your_app_password_here
+```
+
+Пока `ADMIN_EMAIL` или `MAIL_PROVIDER` пустые, уведомление пишется в лог сервера (удобно для локальной разработки). Если задать `MAIL_PROVIDER=gmail` без `SMTP_USER` / `SMTP_PASS`, отправка заявки завершится ошибкой.
+
+## Переменные окружения
+
+Скопируйте `.env.example` в `.env.local` и заполните нужные значения:
+
+- **`NEXT_PUBLIC_SITE_URL`**: адрес сайта для метаданных, `sitemap.xml` и `robots.txt`
+- **`SITE_URL`**: адрес для ссылок на сертификаты в уведомлениях; если не задан, берётся адрес запроса
+- **`CERTIFICATE_DIR`**: папка для готовых сертификатов; по умолчанию `.data/certificates`, на Vercel временная папка системы
+- **`ADMIN_EMAIL`**, **`MAIL_PROVIDER`**, **`SMTP_USER`**, **`SMTP_PASS`**: см. раздел «Почта админу»
+
+На Vercel временная папка очищается между запусками функций, поэтому для боевого сайта сертификаты нужно хранить во внешнем хранилище.

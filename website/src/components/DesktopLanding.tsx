@@ -16,10 +16,10 @@ import { BookingForm } from "@/components/BookingForm";
 import { FinalCta } from "@/components/FinalCta";
 import { Footer } from "@/components/Footer";
 import { GeoPrompt } from "@/components/GeoPrompt";
-import type { SheetsBundle } from "@/lib/cms/sheets-adapter";
+import type { SiteContent } from "@/lib/cms";
 
 /** Wide-screen cinematic composition — not a stretched mobile layout. */
-export function DesktopLanding({ content }: { content: SheetsBundle }) {
+export function DesktopLanding({ content }: { content: SiteContent }) {
   return (
     <div className="desktop-experience" data-experience="desktop">
       <Header />
@@ -28,7 +28,7 @@ export function DesktopLanding({ content }: { content: SheetsBundle }) {
         <Gallery items={content.gallery} variant="desktop" />
         <Services services={content.services} products={content.products} />
         <PrintFormats />
-        <Certificates items={content.certificates} />
+        <Certificates config={content.certificates} />
         <Contacts />
         <FinalCta content={content.homepage} />
         <InfoHighlights items={content.gallery} variant="desktop" />

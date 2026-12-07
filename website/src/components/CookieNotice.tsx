@@ -13,9 +13,15 @@ export function CookieNotice() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    // Client-only: localStorage is unavailable during SSR; show after hydrate.
+    let show = true;
     try {
-      if (localStorage.getItem(STORAGE_KEY) !== "1") setVisible(true);
+      show = localStorage.getItem(STORAGE_KEY) !== "1";
     } catch {
+      show = true;
+    }
+    if (show) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- post-hydrate cookie banner
       setVisible(true);
     }
   }, []);
