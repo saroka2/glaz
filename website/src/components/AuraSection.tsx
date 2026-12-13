@@ -22,6 +22,29 @@ const BLOCKS = [
   },
 ] as const;
 
+const WHY_POINTS = [
+  {
+    title: "Понять себя",
+    text: "Особенности личности, темперамент и текущее внутреннее состояние.",
+  },
+  {
+    title: "Эмоциональный фон",
+    text: "Связь настроения с общим самочувствием.",
+  },
+  {
+    title: "Влияние среды",
+    text: "Как окружение сказывается на физическом, эмоциональном и энергетическом состоянии.",
+  },
+  {
+    title: "Отслеживать изменения",
+    text: "После практик, йоги и других расслабляющих процедур.",
+  },
+  {
+    title: "Осознанность",
+    text: "Лучше замечать эмоции и мягче ими управлять.",
+  },
+] as const;
+
 /** Sample diagnostics — sensor pad + two report layouts. */
 const DIAGNOSTICS = [
   {
@@ -91,6 +114,9 @@ export function AuraSection() {
               <Button href="#services-aura" variant="solid">
                 Смотреть цены
               </Button>
+              <Button href="#aura-why" variant="ghost">
+                Зачем это
+              </Button>
               <Button href="#aura-diagnostics" variant="ghost">
                 Как выглядит диагностика
               </Button>
@@ -158,6 +184,54 @@ export function AuraSection() {
               </p>
             </Reveal>
           ))}
+        </div>
+
+        <div
+          id="aura-why"
+          className="aura-why mt-14 scroll-mt-[calc(var(--header-h)+0.75rem)] border-t border-[var(--hairline)] pt-10"
+        >
+          <Reveal className="max-w-3xl">
+            <h2 className="display-marck text-2xl text-pearl sm:text-3xl">
+              Зачем нужна фотография ауры?
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-mist text-pretty md:text-[0.95rem]">
+              Фотография ауры — способ лучше узнать себя: увидеть внутреннее
+              состояние и особенности личности. Когда образ жизни и внешние
+              обстоятельства расходятся с потребностями, появляется стресс и
+              ощущение нереализованности — снимок поля помогает заметить это
+              вовремя.
+            </p>
+          </Reveal>
+
+          <ol className="aura-why__list mt-8 max-w-3xl">
+            {WHY_POINTS.map((point, i) => (
+              <Reveal
+                key={point.title}
+                delay={0.03 + i * 0.04}
+                as="li"
+                className="aura-why__item"
+              >
+                <span className="aura-why__num" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-base font-medium text-pearl sm:text-[1.05rem]">
+                    {point.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-mist text-pretty md:text-[0.95rem]">
+                    {point.text}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+
+          <Reveal delay={0.24} className="mt-8 max-w-3xl">
+            <p className="text-sm leading-relaxed text-pearl/85 text-pretty md:text-[0.95rem]">
+              Инструмент самопознания: взглянуть на себя иначе и уделить
+              внимание внутренней гармонии.
+            </p>
+          </Reveal>
         </div>
 
         <div
