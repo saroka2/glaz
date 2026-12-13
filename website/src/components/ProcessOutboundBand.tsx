@@ -14,7 +14,7 @@ const POSTER_SRC = "/videos/process-outbound-poster.jpg";
 
 const OUTBOUND_BENEFITS = [
   {
-    title: "Не фотозона",
+    title: "Редкий формат",
     copy: "Гость видит свою радужку крупно и уносит кадр, которого ни у кого нет.",
   },
   {
