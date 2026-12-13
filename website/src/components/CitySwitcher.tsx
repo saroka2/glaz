@@ -4,6 +4,11 @@ import { motion } from "motion/react";
 import { useCity } from "@/context/CityContext";
 import type { CityId } from "@/lib/types";
 
+const CITY_TAB_LABEL: Record<CityId, string> = {
+  ekb: "Екб",
+  tyumen: "Тюмень",
+};
+
 export function CitySwitcher({
   className = "",
   fullWidth = false,
@@ -52,7 +57,9 @@ export function CitySwitcher({
             } ${active ? "btn-solid-text" : "text-mist chip-idle"}`}
             onClick={() => setCityId(city.city_id as CityId, true)}
           >
-            {city.city_name}
+            {dense
+              ? (CITY_TAB_LABEL[city.city_id as CityId] ?? city.city_name)
+              : city.city_name}
           </button>
         );
       })}

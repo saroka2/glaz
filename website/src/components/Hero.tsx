@@ -425,7 +425,7 @@ export function Hero({
         <div className={`relative ${isMobile ? "max-w-none" : "max-w-3xl"}`}>
           <h1
             data-hero="title"
-            className={`display-lobster text-balance text-pearl opacity-0 [text-shadow:0_2px_28px_rgba(0,0,0,0.85),0_0_48px_rgba(0,0,0,0.45)] ${
+            className={`display text-balance text-pearl opacity-0 [text-shadow:0_2px_28px_rgba(0,0,0,0.85),0_0_48px_rgba(0,0,0,0.45)] ${
               isMobile
                 ? "text-[clamp(2.15rem,9vw,2.85rem)] leading-[1.18] pb-[0.06em]"
                 : "text-[clamp(2.6rem,7vw,5.6rem)] leading-[1.12] pb-[0.08em]"

@@ -7,6 +7,7 @@
 const DOCK_LINKS = [
   { href: "#gallery", label: "глаза" },
   { href: "#services", label: "цены" },
+  { href: "#aura", label: "аура" },
   { href: "#certificates", label: "сертификаты" },
   { href: "#contacts", label: "прочее" },
 ] as const;
@@ -41,7 +42,7 @@ export function MobileStickyBook() {
             <li key={link.href} className="min-w-0">
               <a
                 href={link.href}
-                className="mobile-dock__link pressable focus-ring block truncate rounded-full px-1.5 py-2.5 text-center text-[0.95rem] leading-none text-pearl touch-manipulation select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] sm:text-[1.05rem] sm:px-2"
+                className="mobile-dock__link pressable focus-ring block truncate rounded-full px-1 py-2.5 text-center text-[0.82rem] leading-none text-pearl touch-manipulation select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] sm:px-1.5 sm:text-[0.9rem]"
               >
                 {link.label}
               </a>
