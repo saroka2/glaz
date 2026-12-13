@@ -21,6 +21,60 @@ export function prepareAmbientVideo(el: HTMLVideoElement) {
   }
 }
 
+/** Wait until the element can start playback (or timeout). */
+export function whenVideoCanPlay(
+  el: HTMLVideoElement,
+  timeoutMs = 12000,
+): Promise<boolean> {
+  if (el.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+    return Promise.resolve(true);
+  }
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (ok: boolean) => {
+      if (done) return;
+      done = true;
+      el.removeEventListener("canplay", onReady);
+      el.removeEventListener("loadeddata", onReady);
+      el.removeEventListener("error", onFail);
+      window.clearTimeout(timer);
+      resolve(ok);
+    };
+    const onReady = () => finish(true);
+    const onFail = () => finish(false);
+    const timer = window.setTimeout(() => finish(el.readyState >= 2), timeoutMs);
+    el.addEventListener("canplay", onReady, { once: true });
+    el.addEventListener("loadeddata", onReady, { once: true });
+    el.addEventListener("error", onFail, { once: true });
+    // Kick decode if src is set but idle.
+    if (el.networkState === HTMLMediaElement.NETWORK_IDLE && el.readyState < 2) {
+      try {
+        el.load();
+      } catch {
+        /* ignore */
+      }
+    }
+  });
+}
+
+/**
+ * Muted autoplay that waits for buffer and retries on stall / gesture.
+ * Returns cleanup.
+ */
+export async function playAmbientWhenReady(
+  el: HTMLVideoElement,
+): Promise<boolean> {
+  prepareAmbientVideo(el);
+  const ready = await whenVideoCanPlay(el);
+  if (!ready) return false;
+  try {
+    await el.play();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 type BindOptions = {
   /** Return false to skip play (e.g. section out of view). Default: always ok. */
   when?: () => boolean;

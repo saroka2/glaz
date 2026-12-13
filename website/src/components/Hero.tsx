@@ -5,7 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Button } from "@/components/ui/Button";
 import { HeroStars } from "@/components/HeroStars";
-import { prepareAmbientVideo } from "@/lib/autoplay-video";
+import {
+  playAmbientWhenReady,
+  prepareAmbientVideo,
+} from "@/lib/autoplay-video";
 import type { HomepageContent } from "@/lib/types";
 
 const HERO_VIDEOS = [
@@ -29,6 +32,16 @@ function applyClipRate(el: HTMLVideoElement, clipIndex: number) {
   el.playbackRate = HERO_RATES[clipIndex] ?? 1;
 }
 
+function safeSeekStart(el: HTMLVideoElement) {
+  try {
+    if (el.readyState >= HTMLMediaElement.HAVE_METADATA) {
+      el.currentTime = 0;
+    }
+  } catch {
+    /* ignore seek before metadata */
+  }
+}
+
 export function Hero({
   content,
   variant = "desktop",
@@ -44,6 +57,7 @@ export function Hero({
   const swappingRef = useRef(false);
   const isMobile = variant === "mobile";
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [videoLive, setVideoLive] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -62,6 +76,7 @@ export function Hero({
 
     const pair = [a, b] as const;
     let cancelled = false;
+    let started = false;
 
     const setOpacity = (el: HTMLVideoElement, value: number) => {
       el.style.opacity = String(value);
@@ -75,13 +90,16 @@ export function Hero({
     setVideoSrc(b, HERO_VIDEOS[1 % HERO_VIDEOS.length]);
     applyClipRate(a, 0);
     applyClipRate(b, 1);
-    setOpacity(a, 0.8);
-    setOpacity(b, 0);
-    a.currentTime = 0;
-    b.currentTime = 0;
-    // Keep first frame dark under intro — don't fight the opening ritual for bandwidth.
+    // Keep dark under intro — don't fight the opening ritual for bandwidth.
     setOpacity(a, 0);
     setOpacity(b, 0);
+    prepareAmbientVideo(a);
+    prepareAmbientVideo(b);
+
+    const markLive = () => {
+      if (cancelled) return;
+      setVideoLive(true);
+    };
 
     const onTimeUpdate = () => {
       if (cancelled || swappingRef.current) return;
@@ -100,9 +118,9 @@ export function Hero({
       setVideoSrc(next, HERO_VIDEOS[nextClip]);
       applyClipRate(next, nextClip);
       next.pause();
-      next.currentTime = 0;
+      safeSeekStart(next);
       setOpacity(next, 0);
-      next.play().catch(() => undefined);
+      void playAmbientWhenReady(next);
 
       gsap.fromTo(
         next,
@@ -122,7 +140,7 @@ export function Hero({
         onComplete: () => {
           if (cancelled) return;
           active.pause();
-          active.currentTime = 0;
+          safeSeekStart(active);
           // Prefetch the clip after next into the idle buffer
           const following = (nextClip + 1) % HERO_VIDEOS.length;
           setVideoSrc(active, HERO_VIDEOS[following]);
@@ -133,22 +151,43 @@ export function Hero({
       });
     };
 
-    prepareAmbientVideo(a);
-    prepareAmbientVideo(b);
-
     const ensurePlaying = () => {
-      if (cancelled) return;
+      if (cancelled || !started) return;
       const active = pair[activeRef.current];
-      prepareAmbientVideo(active);
-      void active.play().catch(() => undefined);
+      void playAmbientWhenReady(active).then((ok) => {
+        if (ok) markLive();
+      });
+    };
+
+    const onStall = () => {
+      if (cancelled || !started) return;
+      ensurePlaying();
     };
 
     const startLoop = () => {
-      if (cancelled) return;
-      setOpacity(a, 0.8);
-      ensurePlaying();
+      if (cancelled || started) return;
+      started = true;
       a.addEventListener("timeupdate", onTimeUpdate);
       b.addEventListener("timeupdate", onTimeUpdate);
+      a.addEventListener("playing", markLive);
+      a.addEventListener("stalled", onStall);
+      a.addEventListener("waiting", onStall);
+      a.addEventListener("suspend", onStall);
+      b.addEventListener("stalled", onStall);
+      b.addEventListener("waiting", onStall);
+
+      void (async () => {
+        const ok = await playAmbientWhenReady(a);
+        if (cancelled) return;
+        if (ok) {
+          setOpacity(a, 0.8);
+          markLive();
+        } else {
+          // Still reveal the element; gesture handlers will retry play.
+          setOpacity(a, 0.8);
+          ensurePlaying();
+        }
+      })();
     };
 
     const unlockEvents = ["pointerdown", "touchstart", "keydown", "click"] as const;
@@ -158,18 +197,28 @@ export function Hero({
     document.addEventListener("visibilitychange", ensurePlaying);
     window.addEventListener("pageshow", ensurePlaying);
 
+    let failsafe = 0;
     const introDone = document.documentElement.dataset.intro === "done";
     if (introDone) {
       startLoop();
     } else {
       window.addEventListener("site-intro-done", startLoop, { once: true });
+      // Failsafe if intro event is missed after hydration.
+      failsafe = window.setTimeout(startLoop, 9000);
     }
 
     return () => {
       cancelled = true;
+      window.clearTimeout(failsafe);
       window.removeEventListener("site-intro-done", startLoop);
       a.removeEventListener("timeupdate", onTimeUpdate);
       b.removeEventListener("timeupdate", onTimeUpdate);
+      a.removeEventListener("playing", markLive);
+      a.removeEventListener("stalled", onStall);
+      a.removeEventListener("waiting", onStall);
+      a.removeEventListener("suspend", onStall);
+      b.removeEventListener("stalled", onStall);
+      b.removeEventListener("waiting", onStall);
       for (const evt of unlockEvents) {
         window.removeEventListener(evt, ensurePlaying);
       }
@@ -305,23 +354,24 @@ export function Hero({
     >
       <div className="absolute inset-0">
         <div data-hero="media" className="absolute inset-0">
-          {reducedMotion ? (
-            <Image
-              src={content.hero_image}
-              alt="Макрофотография радужки глаза — работа студии Твой взгляд"
-              fill
-              priority
-              sizes="100vw"
-              className={`object-cover opacity-80 ${
-                isMobile ? "object-[center_42%]" : "object-center"
-              }`}
-            />
-          ) : (
+          {/* Still underlay until motion starts (and always for reduced-motion). */}
+          <Image
+            src={content.hero_image}
+            alt="Макрофотография радужки глаза — работа студии Твой взгляд"
+            fill
+            priority
+            sizes="100vw"
+            className={`object-cover transition-opacity duration-500 ${
+              isMobile ? "object-[center_42%]" : "object-center"
+            } ${!reducedMotion && videoLive ? "opacity-0" : "opacity-80"}`}
+            aria-hidden={!reducedMotion && videoLive ? true : undefined}
+          />
+          {!reducedMotion && (
             <>
               <video
                 ref={videoARef}
                 className={`ambient-video ${videoClass}`}
-                style={{ opacity: 0.8 }}
+                style={{ opacity: 0 }}
                 src={HERO_VIDEOS[0]}
                 autoPlay
                 muted
@@ -336,7 +386,7 @@ export function Hero({
                 style={{ opacity: 0 }}
                 muted
                 playsInline
-                preload="metadata"
+                preload="auto"
                 aria-hidden="true"
                 tabIndex={-1}
               />
