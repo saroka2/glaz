@@ -12,9 +12,9 @@ import {
 import type { HomepageContent } from "@/lib/types";
 
 const HERO_VIDEOS = [
-  "/videos/hero.mp4",
-  "/videos/hero-2.mp4",
-  "/videos/hero-3.mp4",
+  "/videos/hero-v2.mp4",
+  "/videos/hero-2-v2.mp4",
+  "/videos/hero-3-v2.mp4",
 ] as const;
 /** Blue iris clip (index 1) plays a touch faster than the others. */
 const HERO_RATES = [1, 1.2, 1] as const;
