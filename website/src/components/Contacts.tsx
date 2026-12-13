@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import { useCity } from "@/context/CityContext";
@@ -9,6 +10,7 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { SectionAtmosphere } from "@/components/SectionAtmosphere";
 import { Reveal } from "@/components/Reveal";
 import { settings } from "@/lib/cms/mock-data";
+import { bindAmbientAutoplay } from "@/lib/autoplay-video";
 
 function isPlaceholder(value: string) {
   return !value || value.includes("[") || value.includes("заполнить");
@@ -21,6 +23,7 @@ function phoneDigits(phone: string) {
 export function Contacts() {
   const { city } = useCity();
   const reduceMotion = useReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
   const digits = phoneDigits(city.phone || "");
   const telegram =
     city.messenger_telegram?.trim() ||
@@ -29,6 +32,13 @@ export function Contacts() {
   const showVideo = Boolean(city.studio_video) && !reduceMotion;
   const studioAlt = `Студия Твой взгляд — ${city.city_name}`;
   const studioPhoto = city.studio_photo || "/images/eyes/gallery/eye-01.webp";
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !showVideo) return;
+    const binding = bindAmbientAutoplay(el);
+    return () => binding.dispose();
+  }, [showVideo, city.studio_video]);
 
   async function copyMaxPhone() {
     try {
@@ -50,9 +60,9 @@ export function Contacts() {
     >
       <SectionAtmosphere place="end" />
       <div className="container-page relative z-[1]">
-        <Reveal mode="once">
+        <Reveal>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <SectionHeading title="Где мы снимаем" />
+            <SectionHeading title="Студии" />
             <CitySwitcher />
           </div>
         </Reveal>
@@ -70,7 +80,8 @@ export function Contacts() {
               {showVideo ? (
                 <video
                   key={city.studio_video}
-                  className="absolute inset-0 h-full w-full object-cover object-[center_42%]"
+                  ref={videoRef}
+                  className="ambient-video absolute inset-0 h-full w-full object-cover object-[center_42%]"
                   src={city.studio_video}
                   poster={city.studio_photo || undefined}
                   autoPlay

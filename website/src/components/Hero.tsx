@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Button } from "@/components/ui/Button";
 import { HeroStars } from "@/components/HeroStars";
+import { prepareAmbientVideo } from "@/lib/autoplay-video";
 import type { HomepageContent } from "@/lib/types";
 
 const HERO_VIDEOS = [
@@ -132,15 +133,30 @@ export function Hero({
       });
     };
 
+    prepareAmbientVideo(a);
+    prepareAmbientVideo(b);
+
+    const ensurePlaying = () => {
+      if (cancelled) return;
+      const active = pair[activeRef.current];
+      prepareAmbientVideo(active);
+      void active.play().catch(() => undefined);
+    };
+
     const startLoop = () => {
       if (cancelled) return;
       setOpacity(a, 0.8);
-      a.play().catch(() => {
-        /* autoplay may be blocked — poster remains */
-      });
+      ensurePlaying();
       a.addEventListener("timeupdate", onTimeUpdate);
       b.addEventListener("timeupdate", onTimeUpdate);
     };
+
+    const unlockEvents = ["pointerdown", "touchstart", "keydown", "click"] as const;
+    for (const evt of unlockEvents) {
+      window.addEventListener(evt, ensurePlaying, { passive: true });
+    }
+    document.addEventListener("visibilitychange", ensurePlaying);
+    window.addEventListener("pageshow", ensurePlaying);
 
     const introDone = document.documentElement.dataset.intro === "done";
     if (introDone) {
@@ -154,6 +170,11 @@ export function Hero({
       window.removeEventListener("site-intro-done", startLoop);
       a.removeEventListener("timeupdate", onTimeUpdate);
       b.removeEventListener("timeupdate", onTimeUpdate);
+      for (const evt of unlockEvents) {
+        window.removeEventListener(evt, ensurePlaying);
+      }
+      document.removeEventListener("visibilitychange", ensurePlaying);
+      window.removeEventListener("pageshow", ensurePlaying);
       gsap.killTweensOf([a, b]);
     };
   }, [reducedMotion]);
@@ -208,20 +229,41 @@ export function Hero({
         )
           .fromTo(
             "[data-hero=title]",
-            { opacity: 0, y: yTitle, filter: "blur(12px)" },
-            { opacity: 1, y: 0, filter: "blur(0px)", duration: isMobile ? 0.7 : 1.05 },
+            { opacity: 0, y: yTitle },
+            {
+              opacity: 1,
+              y: 0,
+              duration: isMobile ? 0.7 : 1.05,
+              onComplete: () => {
+                gsap.set("[data-hero=title]", { clearProps: "filter,transform" });
+              },
+            },
             "-=0.45",
           )
           .fromTo(
             "[data-hero=sub]",
-            { opacity: 0, y: yTitle * 0.7, filter: "blur(10px)" },
-            { opacity: 1, y: 0, filter: "blur(0px)", duration: isMobile ? 0.55 : 0.85 },
+            { opacity: 0, y: yTitle * 0.7 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: isMobile ? 0.55 : 0.85,
+              onComplete: () => {
+                gsap.set("[data-hero=sub]", { clearProps: "filter,transform" });
+              },
+            },
             "-=0.7",
           )
           .fromTo(
             "[data-hero=cta]",
-            { opacity: 0, y: yCta, filter: "blur(6px)" },
-            { opacity: 1, y: 0, filter: "blur(0px)", duration: isMobile ? 0.45 : 0.6 },
+            { opacity: 0, y: yCta },
+            {
+              opacity: 1,
+              y: 0,
+              duration: isMobile ? 0.45 : 0.6,
+              onComplete: () => {
+                gsap.set("[data-hero=cta]", { clearProps: "filter,transform" });
+              },
+            },
             "-=0.5",
           );
       }, root);
@@ -278,7 +320,7 @@ export function Hero({
             <>
               <video
                 ref={videoARef}
-                className={videoClass}
+                className={`ambient-video ${videoClass}`}
                 style={{ opacity: 0.8 }}
                 src={HERO_VIDEOS[0]}
                 autoPlay
@@ -290,7 +332,7 @@ export function Hero({
               />
               <video
                 ref={videoBRef}
-                className={videoClass}
+                className={`ambient-video ${videoClass}`}
                 style={{ opacity: 0 }}
                 muted
                 playsInline
@@ -318,14 +360,14 @@ export function Hero({
       <div
         className={`relative container-page flex flex-col ${
           isMobile
-            ? "min-h-[calc(92svh-var(--header-h))] justify-end pb-28 pt-10"
+            ? "min-h-[calc(92svh-var(--header-h))] justify-end pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] pt-8"
             : "min-h-[calc(100svh-var(--header-h))] justify-end pb-16 pt-24 md:pb-24"
         }`}
       >
         <div className={`relative ${isMobile ? "max-w-none" : "max-w-3xl"}`}>
           <h1
             data-hero="title"
-            className={`display text-balance text-pearl opacity-0 [text-shadow:0_2px_28px_rgba(0,0,0,0.85),0_0_48px_rgba(0,0,0,0.45)] ${
+            className={`display-lobster text-balance text-pearl opacity-0 [text-shadow:0_2px_28px_rgba(0,0,0,0.85),0_0_48px_rgba(0,0,0,0.45)] ${
               isMobile
                 ? "text-[clamp(2.15rem,9vw,2.85rem)] leading-[1.18] pb-[0.06em]"
                 : "text-[clamp(2.6rem,7vw,5.6rem)] leading-[1.12] pb-[0.08em]"

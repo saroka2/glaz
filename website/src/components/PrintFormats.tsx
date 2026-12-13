@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -112,10 +112,10 @@ export function PrintFormats() {
     >
       <SectionAtmosphere place="end" />
       <div className="container-page relative z-[1]">
-        <Reveal mode="once">
+        <Reveal>
           <SectionHeading
-            title="Форматы печати"
-            description="Если фото на бумаге — сначала выберите размер. Ниже — наглядные форматы студии."
+            title="Форматы"
+            description="Размеры печати — от компактных до крупных."
           />
         </Reveal>
 

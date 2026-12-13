@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -7,6 +7,7 @@ import type { GalleryCategory, GalleryItem } from "@/lib/types";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
 import { SectionAtmosphere } from "@/components/SectionAtmosphere";
+import { bindAmbientAutoplay } from "@/lib/autoplay-video";
 
 function tileSizeClass(index: number) {
   const rhythm = index % 3;
@@ -76,44 +77,24 @@ export function Gallery({
     const el = videoRef.current;
     if (!section || !el || reducedMotion) return;
 
-    el.muted = true;
-    el.defaultMuted = true;
-    el.volume = 0;
-    el.loop = true;
-    el.setAttribute("playsinline", "");
-    el.setAttribute("webkit-playsinline", "");
-
     let inView = false;
-
-    const play = () => {
-      if (!inView || document.visibilityState !== "visible" || active !== null)
-        return;
-      const attempt = () => {
-        el.play().catch(() => undefined);
-      };
-      if (el.readyState >= 2) attempt();
-      else el.addEventListener("loadeddata", attempt, { once: true });
-    };
+    const binding = bindAmbientAutoplay(el, {
+      when: () => inView && active === null,
+    });
 
     const io = new IntersectionObserver(
       ([entry]) => {
         inView = Boolean(entry?.isIntersecting);
-        if (inView) play();
+        if (inView) binding.tryPlay();
         else el.pause();
       },
       { threshold: 0.05, rootMargin: "12% 0px" },
     );
     io.observe(section);
 
-    const onVis = () => {
-      if (document.visibilityState !== "visible") el.pause();
-      else play();
-    };
-    document.addEventListener("visibilitychange", onVis);
-
     return () => {
       io.disconnect();
-      document.removeEventListener("visibilitychange", onVis);
+      binding.dispose();
       el.pause();
     };
   }, [reducedMotion, active]);
@@ -171,7 +152,7 @@ export function Gallery({
         ) : (
           <video
             ref={videoRef}
-            className="process-outbound-media"
+            className="ambient-video process-outbound-media"
             src={VIDEO_SRC}
             poster={POSTER_SRC}
             autoPlay
@@ -189,13 +170,13 @@ export function Gallery({
 
       <div className="process-outbound-content section-pad relative z-10">
         <div className="container-page">
-          <Reveal mode="once">
+          <Reveal>
             <div className="process-outbound-glass gallery-heading-bar">
               <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-6 md:gap-y-4">
                 <SectionHeading
                   className="min-w-0 max-w-md"
-                  title="Вселенная взглядов"
-                  description="Работы по смыслу: макро, пары, семья, дети и готовые объекты."
+                  title="Галерея"
+                  description="Макро, пары, семья, дети, объекты."
                 />
                 <div
                   className={`flex gap-2 ${
@@ -229,10 +210,35 @@ export function Gallery({
 
           <div
             key={filter}
-            className={`gallery-marquee ${isMobile ? "mt-8" : "mt-10"}`}
+            className={`gallery-marquee ${isMobile ? "mt-6" : "mt-10"}`}
             data-paused={
               active !== null || preferReduce || reducedMotion ? "true" : undefined
             }
+            onPointerDown={(e) => {
+              if (e.pointerType === "touch") {
+                e.currentTarget.setAttribute("data-paused", "true");
+              }
+            }}
+            onPointerUp={(e) => {
+              if (
+                e.pointerType === "touch" &&
+                active === null &&
+                !preferReduce &&
+                !reducedMotion
+              ) {
+                e.currentTarget.removeAttribute("data-paused");
+              }
+            }}
+            onPointerCancel={(e) => {
+              if (
+                e.pointerType === "touch" &&
+                active === null &&
+                !preferReduce &&
+                !reducedMotion
+              ) {
+                e.currentTarget.removeAttribute("data-paused");
+              }
+            }}
           >
             <div className="gallery-marquee-track">
               {[0, 1].flatMap((copy) =>
@@ -241,28 +247,30 @@ export function Gallery({
                     key={`${copy}-${item.id}`}
                     type="button"
                     onClick={() => setActive(index)}
-                    className={`gallery-tile group relative shrink-0 overflow-hidden bg-graphite focus-ring ${tileSizeClass(index)} ${
+                    className={`gallery-tile gallery-frame group relative shrink-0 focus-ring ${tileSizeClass(index)} ${
                       isMobile ? "gallery-tile--mobile" : ""
                     }`}
                     tabIndex={copy === 0 ? 0 : -1}
                     aria-hidden={copy === 1 ? true : undefined}
                   >
-                    <Image
-                      src={item.preview_url}
-                      alt={copy === 0 ? item.title : ""}
-                      fill
-                      className="gallery-tile-media"
-                      sizes={
-                        isMobile
-                          ? "(max-width:768px) 70vw, 420px"
-                          : "(max-width:1100px) 50vw, 640px"
-                      }
-                      quality={90}
-                      unoptimized
-                      loading="lazy"
-                      draggable={false}
-                    />
-                    <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-void via-void/75 to-transparent px-2.5 pb-2.5 pt-10 md:px-3 md:pb-3 md:pt-12 md:opacity-0 md:transition-[opacity] md:duration-250 md:ease-[var(--ease-out)] md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
+                    <span className="gallery-frame__well">
+                      <Image
+                        src={item.preview_url}
+                        alt={copy === 0 ? item.title : ""}
+                        fill
+                        className="gallery-tile-media"
+                        sizes={
+                          isMobile
+                            ? "(max-width:768px) 70vw, 420px"
+                            : "(max-width:1100px) 50vw, 640px"
+                        }
+                        quality={90}
+                        unoptimized
+                        loading="lazy"
+                        draggable={false}
+                      />
+                    </span>
+                    <span className="gallery-frame__caption pointer-events-none">
                       <span className="block text-left text-xs text-pearl drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)] md:text-sm">
                         {item.title}
                       </span>
@@ -362,16 +370,18 @@ export function Gallery({
                 });
               }}
             >
-              <Image
-                src={visible[active].image_url}
-                alt={visible[active].title}
-                width={visible[active].width}
-                height={visible[active].height}
-                className="max-h-[78vh] w-auto object-contain"
-                sizes="92vw"
-                priority
-              />
-              <p className="mt-4 rounded-sm bg-void/90 px-4 py-3 text-center text-sm text-pearl sm:text-base">
+              <div className="gallery-lightbox-frame">
+                <Image
+                  src={visible[active].image_url}
+                  alt={visible[active].title}
+                  width={visible[active].width}
+                  height={visible[active].height}
+                  className="max-h-[72vh] w-auto object-contain"
+                  sizes="92vw"
+                  priority
+                />
+              </div>
+              <p className="mt-4 rounded-full border border-[var(--hairline)] bg-void/90 px-5 py-3 text-center text-sm text-pearl sm:text-base">
                 {visible[active].title}
               </p>
             </motion.div>

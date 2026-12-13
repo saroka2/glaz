@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useId, useMemo, useState } from "react";
 import Image from "next/image";
@@ -80,7 +80,16 @@ function AccordionHeader({
   );
 }
 
+function servicePriceLabel(item: ServiceItem) {
+  const base = formatPrice(item.price);
+  if (item.category === "aura" && item.id.includes("aura-consult")) {
+    return `от ${base}`;
+  }
+  return base;
+}
+
 function ServiceRow({ item }: { item: ServiceItem }) {
+  const priceLabel = servicePriceLabel(item);
   return (
     <article className="group grid gap-5 py-6 sm:grid-cols-[140px_1fr_auto] sm:items-center">
       <div className="relative aspect-square overflow-hidden bg-graphite">
@@ -93,17 +102,19 @@ function ServiceRow({ item }: { item: ServiceItem }) {
         />
       </div>
       <div className="min-w-0">
-        <h3 className="text-lg text-pearl">{item.name}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-pearl/80">
+        <h3 className="text-lg text-pearl text-balance break-words">
+          {item.name}
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-pearl/80 text-pretty">
           {item.description}
         </p>
         <p className="mt-3 text-sm text-silver tabular-nums sm:hidden">
-          {formatPrice(item.price)}
+          {priceLabel}
         </p>
       </div>
       <div className="flex flex-col items-stretch gap-3 sm:items-end">
         <p className="hidden text-sm text-silver tabular-nums sm:block">
-          {formatPrice(item.price)}
+          {priceLabel}
         </p>
         <Button href="#booking" variant="solid" className="!px-4 !py-2.5">
           Записаться
@@ -159,7 +170,22 @@ export function Services({
   const { cityId } = useCity();
   const cityServices = filterByCity(services, cityId);
   const cityProducts = filterByCity(products, cityId);
+  const shootServices = useMemo(
+    () =>
+      cityServices
+        .filter((s) => s.category !== "aura")
+        .sort((a, b) => a.sort_order - b.sort_order),
+    [cityServices],
+  );
+  const auraServices = useMemo(
+    () =>
+      cityServices
+        .filter((s) => s.category === "aura")
+        .sort((a, b) => a.sort_order - b.sort_order),
+    [cityServices],
+  );
   const [shootOpen, setShootOpen] = useState(true);
+  const [auraOpen, setAuraOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     print: false,
     addon: false,
@@ -169,6 +195,7 @@ export function Services({
   });
   const ids = useId();
   const shootPanelId = `${ids}-shoot`;
+  const auraPanelId = `${ids}-aura`;
   const reduceMotion = useReducedMotion();
 
   const groupedProducts = useMemo(() => {
@@ -201,10 +228,10 @@ export function Services({
         aria-hidden="true"
       />
       <div className="container-page relative z-[1]">
-        <Reveal mode="once">
+        <Reveal>
           <SectionHeading
-            title="Съёмка, печать и объекты"
-            description="Форматы, размеры и стоимость. Оставьте заявку — подтвердим детали и подскажем оптимальный вариант."
+            title="Цены"
+            description="Радужка и фото ауры — форматы и стоимость. Детали уточним при записи."
           />
         </Reveal>
 
@@ -222,7 +249,7 @@ export function Services({
             <div className="mt-12 border-t border-[var(--hairline)]">
               <AccordionHeader
                 title="Съёмка радужки"
-                count={cityServices.length}
+                count={shootServices.length}
                 open={shootOpen}
                 panelId={shootPanelId}
                 onToggle={() => setShootOpen((v) => !v)}
@@ -238,7 +265,7 @@ export function Services({
                 <div className="services-accordion__clip">
                   <div className="services-accordion__body">
                     <div className="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
-                      {cityServices.map((item) => (
+                      {shootServices.map((item) => (
                         <ServiceRow key={item.id} item={item} />
                       ))}
                     </div>
@@ -246,6 +273,36 @@ export function Services({
                 </div>
               </div>
             </div>
+
+            {auraServices.length > 0 ? (
+              <div className="mt-4 border-t border-[var(--hairline)]">
+                <AccordionHeader
+                  title="Фото ауры"
+                  count={auraServices.length}
+                  open={auraOpen}
+                  panelId={auraPanelId}
+                  onToggle={() => setAuraOpen((v) => !v)}
+                />
+
+                <div
+                  id={auraPanelId}
+                  className={`services-accordion${auraOpen ? " is-open" : ""}`}
+                  role="region"
+                  aria-label="Фото ауры"
+                  inert={!auraOpen}
+                >
+                  <div className="services-accordion__clip">
+                    <div className="services-accordion__body">
+                      <div className="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
+                        {auraServices.map((item) => (
+                          <ServiceRow key={item.id} item={item} />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : null}
 
             {groupedProducts.map((group) => {
               const panelId = `${ids}-${group.key}`;

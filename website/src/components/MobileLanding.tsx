@@ -5,6 +5,7 @@ import { Hero } from "@/components/Hero";
 import { Gallery } from "@/components/Gallery";
 import { InfoHighlights } from "@/components/InfoHighlights";
 import { Services } from "@/components/Services";
+import { AuraSection } from "@/components/AuraSection";
 import { PrintFormats } from "@/components/PrintFormats";
 import { Process } from "@/components/Process";
 import { ProcessOutboundBand } from "@/components/ProcessOutboundBand";
@@ -22,19 +23,23 @@ import type { SiteContent } from "@/lib/cms";
 /** Phone-first composition: vertical rhythm, touch targets, light motion. */
 export function MobileLanding({ content }: { content: SiteContent }) {
   return (
-    <div className="mobile-experience pb-24" data-experience="mobile">
+    <div
+      className="mobile-experience pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]"
+      data-experience="mobile"
+    >
       <Header compact />
       <main id="main">
         <Hero content={content.homepage} variant="mobile" />
         <Gallery items={content.gallery} variant="mobile" />
         <Services services={content.services} products={content.products} />
+        <AuraSection />
         <PrintFormats />
         <Certificates config={content.certificates} />
         <Contacts />
         <FinalCta content={content.homepage} />
         <InfoHighlights items={content.gallery} variant="mobile" />
         {content.settings.outbound_shooting_enabled ? (
-          <ProcessOutboundBand steps={content.processSteps} />
+          <ProcessOutboundBand steps={content.processSteps} variant="mobile" />
         ) : (
           <Process steps={content.processSteps} />
         )}

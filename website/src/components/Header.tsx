@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/Button";
 const links = [
   { href: "#gallery", label: "Галерея" },
   { href: "#services", label: "Услуги" },
-  { href: "#know", label: "Важно знать" },
+  { href: "#aura", label: "Аура" },
+  { href: "#know", label: "Важно" },
   { href: "#process", label: "Процесс" },
   { href: "#contacts", label: "Контакты" },
 ];
@@ -34,21 +35,20 @@ export function Header({ compact = false }: { compact?: boolean }) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background,border-color,backdrop-filter] duration-300 ${
-        scrolled || open
-          ? "border-b border-[var(--hairline)] bg-void/65 backdrop-blur-2xl supports-[backdrop-filter]:bg-void/55"
-          : "bg-transparent"
-      }`}
+      className={`site-header fixed inset-x-0 top-0 z-50 ${
+        scrolled || open ? "is-scrolled" : ""
+      } ${open ? "is-menu-open" : ""}`}
     >
+      <div className="site-header__frost" aria-hidden="true" />
       <div
-        className={`container-page flex items-center justify-between gap-3 ${
+        className={`site-header__bar container-page flex items-center justify-between gap-3 ${
           compact ? "h-14" : "h-[var(--header-h)]"
         }`}
       >
         <a
           href="#top"
           aria-label="Твой взгляд"
-          className="flex shrink-0 items-center focus-ring rounded-sm min-w-0"
+          className="site-header__brand flex shrink-0 items-center focus-ring rounded-sm min-w-0"
         >
           <BrandLogo size={compact ? "sm" : "md"} priority />
         </a>
@@ -58,12 +58,15 @@ export function Header({ compact = false }: { compact?: boolean }) {
             <CitySwitcher dense fullWidth />
           </div>
         ) : (
-          <nav className="hidden lg:flex items-center gap-7 text-sm text-mist">
+          <nav
+            className="site-header__nav hidden lg:flex"
+            aria-label="Основная навигация"
+          >
             {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="nav-link transition-colors duration-200 ease-[var(--ease-out)] focus-ring rounded-sm"
+                className="site-header__link focus-ring"
               >
                 {link.label}
               </a>
@@ -71,20 +74,23 @@ export function Header({ compact = false }: { compact?: boolean }) {
           </nav>
         )}
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="site-header__actions flex shrink-0 items-center gap-2.5">
           {!compact && (
             <>
-              <div className="hidden md:block">
+              <div className="site-header__city hidden md:block">
                 <CitySwitcher />
               </div>
-              <Button href="#booking" className="hidden lg:inline-flex !py-2.5 !px-5">
+              <Button
+                href="#booking"
+                className="site-header__cta hidden lg:inline-flex !py-2.5 !px-5"
+              >
                 Записаться
               </Button>
             </>
           )}
           <button
             type="button"
-            className={`${compact ? "inline-flex" : "lg:hidden"} pressable focus-ring rounded-full border border-[var(--hairline)] px-3 py-2 text-sm text-pearl min-h-11`}
+            className={`${compact ? "inline-flex" : "lg:hidden"} pressable focus-ring rounded-full border border-[var(--hairline)] bg-white/[0.06] px-3.5 py-2 text-sm text-pearl min-h-10 select-none [-webkit-touch-callout:none]`}
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
@@ -102,7 +108,7 @@ export function Header({ compact = false }: { compact?: boolean }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="border-t border-[var(--hairline)] bg-void/95 backdrop-blur-xl lg:hidden"
+            className="border-t border-[var(--hairline)] bg-void lg:hidden"
           >
             <div className="container-page flex flex-col gap-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               {!compact ? <CitySwitcher fullWidth /> : null}
@@ -114,11 +120,15 @@ export function Header({ compact = false }: { compact?: boolean }) {
                     onClick={() => setOpen(false)}
                     className="pressable rounded-lg px-1 py-3 text-pearl focus-ring"
                   >
-                    {link.label}
+                    {link.label === "Важно" ? "Важно знать" : link.label}
                   </a>
                 ))}
               </nav>
-              <Button href="#booking" onClick={() => setOpen(false)} className="w-full">
+              <Button
+                href="#booking"
+                onClick={() => setOpen(false)}
+                className="w-full"
+              >
                 Записаться
               </Button>
             </div>

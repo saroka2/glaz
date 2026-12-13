@@ -14,14 +14,15 @@ gsap.registerPlugin(ScrollTrigger);
 
 const EASE = "power3.out";
 const DURATION = 0.55;
-const TRAVEL = 28;
+const TRAVEL_DESKTOP = 28;
+const TRAVEL_MOBILE = 16;
 
 type RevealProps = {
   children: ReactNode;
   className?: string;
   /**
-   * directional (default): bars slide with scroll direction.
-   * once: one-shot fade-up for large section shells.
+   * directional (default): enter + exit with scroll direction — replays every time.
+   * once: kept for rare one-shot shells; prefer directional.
    */
   mode?: "directional" | "once";
   delay?: number;
@@ -57,6 +58,9 @@ export function Reveal({
     if (!el) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const travel = window.matchMedia("(max-width: 767px)").matches
+      ? TRAVEL_MOBILE
+      : TRAVEL_DESKTOP;
     let syncTimer = 0;
 
     const ctx = gsap.context(() => {
@@ -66,13 +70,13 @@ export function Reveal({
       }
 
       if (mode === "once") {
+        // Opacity + y only — never filter:blur (leaves soft logo/buttons on mobile).
         gsap.fromTo(
           el,
-          { opacity: 0, y: 22, filter: "blur(8px)" },
+          { opacity: 0, y: Math.min(22, travel) },
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
             duration: 0.75,
             delay,
             ease: EASE,
@@ -84,14 +88,15 @@ export function Reveal({
               invalidateOnRefresh: true,
             },
             onComplete: () => {
-              gsap.set(el, { clearProps: "transform,filter" });
+              gsap.set(el, { clearProps: "transform" });
             },
           },
         );
         return;
       }
 
-      gsap.set(el, { opacity: 0, y: TRAVEL });
+      gsap.set(el, { clearProps: "filter" });
+      gsap.set(el, { opacity: 0, y: travel });
 
       const show = (fromY: number) => {
         gsap.fromTo(
@@ -123,10 +128,10 @@ export function Reveal({
         start: "top 90%",
         end: "bottom 12%",
         invalidateOnRefresh: true,
-        onEnter: () => show(TRAVEL),
-        onLeave: () => hide(-TRAVEL),
-        onEnterBack: () => show(-TRAVEL),
-        onLeaveBack: () => hide(TRAVEL),
+        onEnter: () => show(travel),
+        onLeave: () => hide(-travel),
+        onEnterBack: () => show(-travel),
+        onLeaveBack: () => hide(travel),
       });
     }, el);
 

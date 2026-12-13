@@ -5,6 +5,7 @@ import { Hero } from "@/components/Hero";
 import { Gallery } from "@/components/Gallery";
 import { InfoHighlights } from "@/components/InfoHighlights";
 import { Services } from "@/components/Services";
+import { AuraSection } from "@/components/AuraSection";
 import { PrintFormats } from "@/components/PrintFormats";
 import { Process } from "@/components/Process";
 import { ProcessOutboundBand } from "@/components/ProcessOutboundBand";
@@ -27,6 +28,7 @@ export function DesktopLanding({ content }: { content: SiteContent }) {
         <Hero content={content.homepage} variant="desktop" />
         <Gallery items={content.gallery} variant="desktop" />
         <Services services={content.services} products={content.products} />
+        <AuraSection />
         <PrintFormats />
         <Certificates config={content.certificates} />
         <Contacts />

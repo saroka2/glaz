@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import {
@@ -16,6 +16,7 @@ import { useCity } from "@/context/CityContext";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
 import { SectionAtmosphere } from "@/components/SectionAtmosphere";
+import { prepareAmbientVideo } from "@/lib/autoplay-video";
 
 /** Titles that are file/eye placeholders — never as visible captions. */
 function isTechnicalTitle(title: string) {
@@ -38,15 +39,13 @@ const PRICE_CARD_ID = "info-price-includes";
 
 const PRICE_COPY = {
   tyumen: {
-    lead: "В Тюмени в стоимость съёмки обычно входит печать выбранного формата.",
-    extras:
-      "Дополнения — рамка, полароид, сувениры, электронная версия — оплачиваются отдельно.",
+    lead: "Тюмень: в съёмку обычно входит печать выбранного формата.",
+    extras: "Рамка, полароид, сувениры и файл — отдельно.",
     note: null as string | null,
   },
   ekb: {
-    lead: "В Екатеринбурге в стоимость съёмки обычно входит печать выбранного формата.",
-    extras:
-      "Дополнения — рамка, полароид, сувениры, электронная версия — оплачиваются отдельно.",
+    lead: "Екатеринбург: в съёмку обычно входит печать выбранного формата.",
+    extras: "Рамка, полароид, сувениры и файл — отдельно.",
     note: null as string | null,
   },
 } as const;
@@ -102,10 +101,10 @@ export function InfoHighlights({
     >
       <SectionAtmosphere place="end" />
       <div className="container-page relative z-[1]">
-        <Reveal mode="once">
+        <Reveal>
           <SectionHeading
             title="Важно знать"
-            description="Ключевые ответы крупно и читаемо — не в мелкой сетке галереи."
+            description="Линзы, дети, подготовка — коротко перед записью."
           />
         </Reveal>
 
@@ -385,14 +384,24 @@ function InfoVideo({
     const el = ref.current;
     if (!el) return;
 
+    prepareAmbientVideo(el);
+    el.loop = false;
+
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let started = false;
 
     const clearTimer = () => {
       if (timer != null) {
         clearTimeout(timer);
         timer = null;
       }
+    };
+
+    const playNow = () => {
+      if (cancelled) return;
+      prepareAmbientVideo(el);
+      void el.play().catch(() => undefined);
     };
 
     const playAfterDelay = () => {
@@ -406,7 +415,8 @@ function InfoVideo({
       }
       timer = setTimeout(() => {
         if (cancelled) return;
-        el.play().catch(() => undefined);
+        started = true;
+        playNow();
       }, startDelayMs);
     };
 
@@ -414,8 +424,24 @@ function InfoVideo({
       playAfterDelay();
     };
 
-    el.loop = false;
+    const unlock = () => {
+      if (cancelled) return;
+      if (!started) {
+        clearTimer();
+        started = true;
+        playNow();
+        return;
+      }
+      if (el.paused) playNow();
+    };
+
     el.addEventListener("ended", onEnded);
+
+    const unlockEvents = ["pointerdown", "touchstart", "keydown", "click"] as const;
+    for (const evt of unlockEvents) {
+      window.addEventListener(evt, unlock, { passive: true });
+    }
+    document.addEventListener("visibilitychange", unlock);
 
     if (el.readyState >= 1) {
       playAfterDelay();
@@ -428,6 +454,10 @@ function InfoVideo({
       cancelled = true;
       clearTimer();
       el.removeEventListener("ended", onEnded);
+      for (const evt of unlockEvents) {
+        window.removeEventListener(evt, unlock);
+      }
+      document.removeEventListener("visibilitychange", unlock);
       el.pause();
     };
   }, [src, startDelayMs]);
@@ -435,11 +465,12 @@ function InfoVideo({
   return (
     <video
       ref={ref}
-      className="absolute inset-0 h-full w-full object-contain object-center"
+      className="ambient-video absolute inset-0 h-full w-full object-contain object-center"
       src={src}
       poster={poster}
       muted
       playsInline
+      autoPlay
       preload="metadata"
       aria-label={title}
     />

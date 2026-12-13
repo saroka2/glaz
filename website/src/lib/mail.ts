@@ -1,10 +1,12 @@
 import nodemailer from "nodemailer";
+import type { Transporter } from "nodemailer";
 import type { ApplicationPayload } from "@/lib/types";
 
 /**
- * Admin notification mailer.
+ * Mailer: admin notification + customer confirmation.
  * Dev without MAIL_PROVIDER/ADMIN_EMAIL → console mock.
- * MAIL_PROVIDER=gmail → SMTP via smtp.gmail.com (App Password).
+ * MAIL_PROVIDER=yandex → smtp.yandex.ru
+ * MAIL_PROVIDER=gmail → smtp.gmail.com
  */
 
 export type AdminApplication = ApplicationPayload & {
@@ -44,8 +46,10 @@ function linesFor(application: AdminApplication): Array<[string, string]> {
   rows.push(
     ["Имя", application.customer_name],
     ["Телефон", application.phone],
-    ["Email", application.email],
   );
+  if (application.email?.trim()) {
+    rows.push(["Email", application.email.trim()]);
+  }
   if (application.preferred_date) rows.push(["Дата", application.preferred_date]);
   if (application.preferred_time) rows.push(["Время", application.preferred_time]);
   if (application.participants_count != null) {
@@ -88,36 +92,124 @@ function formatHtml(application: AdminApplication) {
   return `<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;font-size:14px;line-height:1.45;color:#111"><table>${rows}</table></body></html>`;
 }
 
-async function sendViaGmail(payload: {
-  subject: string;
-  application: AdminApplication;
-  adminEmail: string;
-}) {
+function smtpCredentials(provider: string) {
   const user = process.env.SMTP_USER?.trim();
   const pass = process.env.SMTP_PASS?.trim();
   if (!user || !pass) {
     throw new Error(
-      "MAIL_PROVIDER=gmail requires SMTP_USER and SMTP_PASS (Gmail App Password).",
+      `MAIL_PROVIDER=${provider} requires SMTP_USER and SMTP_PASS (app password).`,
     );
   }
+  return { user, pass };
+}
 
-  const transporter = nodemailer.createTransport({
+/** Yandex often blocks/resets 465 on some networks — try STARTTLS 587 first, then SSL 465. */
+function yandexTransporters(user: string, pass: string): Transporter[] {
+  const auth = { user, pass };
+  const common = {
+    host: "smtp.yandex.ru",
+    auth,
+    connectionTimeout: 12_000,
+    greetingTimeout: 12_000,
+    socketTimeout: 20_000,
+    tls: { minVersion: "TLSv1.2" as const, servername: "smtp.yandex.ru" },
+  };
+  return [
+    nodemailer.createTransport({
+      ...common,
+      port: 587,
+      secure: false,
+      requireTLS: true,
+    }),
+    nodemailer.createTransport({
+      ...common,
+      port: 465,
+      secure: true,
+    }),
+  ];
+}
+
+function gmailTransporter(user: string, pass: string): Transporter {
+  return nodemailer.createTransport({
     host: "smtp.gmail.com",
     port: 465,
     secure: true,
     auth: { user, pass },
+    connectionTimeout: 12_000,
   });
+}
 
-  await transporter.sendMail({
-    from: `"Точка взгляда" <${user}>`,
-    to: payload.adminEmail,
-    replyTo: payload.application.email,
-    subject: payload.subject,
-    text: formatText(payload.application),
-    html: formatHtml(payload.application),
-  });
+async function sendMailWithProvider(
+  provider: string,
+  options: Parameters<Transporter["sendMail"]>[0],
+) {
+  const { user, pass } = smtpCredentials(provider);
 
-  return { ok: true as const, mode: "gmail" as const };
+  if (provider === "yandex") {
+    let lastError: unknown;
+    for (const transporter of yandexTransporters(user, pass)) {
+      try {
+        await transporter.sendMail(options);
+        return { ok: true as const, mode: "yandex" as const, from: user };
+      } catch (error) {
+        lastError = error;
+        console.error("[mail] yandex SMTP attempt failed", error);
+      }
+    }
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Yandex SMTP failed on ports 587 and 465");
+  }
+
+  if (provider === "gmail") {
+    const transporter = gmailTransporter(user, pass);
+    await transporter.sendMail(options);
+    return { ok: true as const, mode: "gmail" as const, from: user };
+  }
+
+  throw new Error(
+    `Mail provider "${provider}" is not implemented. Use yandex, gmail, or unset for mock.`,
+  );
+}
+
+function customerCopy(application: AdminApplication) {
+  const type =
+    BOOKING_LABEL[application.booking_type] ?? application.booking_type;
+  const city = CITY_LABEL[application.city] ?? application.city;
+  const name = application.customer_name.trim() || "здравствуйте";
+
+  const text = [
+    `${name},`,
+    "",
+    "Мы получили вашу заявку в студию «Твой взгляд».",
+    "",
+    `Номер: ${application.application_id}`,
+    `Тип: ${type}`,
+    `Город: ${city}`,
+    `Услуга: ${application.service}`,
+    "",
+    "Администратор свяжется с вами, чтобы уточнить детали и подтвердить запись.",
+    "",
+    "Если письмо пришло по ошибке — просто проигнорируйте его.",
+    "",
+    "— Твой взгляд",
+  ].join("\n");
+
+  const html = `<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;font-size:14px;line-height:1.5;color:#111;max-width:560px">
+<p>${escapeHtml(name)},</p>
+<p>Мы получили вашу заявку в студию «Твой взгляд».</p>
+<table style="margin:16px 0">
+<tr><th align="left" style="padding:4px 12px 4px 0;color:#666">Номер</th><td>${escapeHtml(application.application_id)}</td></tr>
+<tr><th align="left" style="padding:4px 12px 4px 0;color:#666">Тип</th><td>${escapeHtml(type)}</td></tr>
+<tr><th align="left" style="padding:4px 12px 4px 0;color:#666">Город</th><td>${escapeHtml(city)}</td></tr>
+<tr><th align="left" style="padding:4px 12px 4px 0;color:#666">Услуга</th><td>${escapeHtml(application.service)}</td></tr>
+</table>
+<p>Администратор свяжется с вами, чтобы уточнить детали и подтвердить запись.</p>
+<p style="color:#666;font-size:13px">Если письмо пришло по ошибке — просто проигнорируйте его.</p>
+<p>— Твой взгляд</p>
+</body></html>`;
+
+  return { text, html };
 }
 
 export async function sendAdminNotification(payload: {
@@ -132,11 +224,48 @@ export async function sendAdminNotification(payload: {
     return { ok: true, mode: "mock" as const };
   }
 
-  if (provider === "gmail") {
-    return sendViaGmail({ ...payload, adminEmail });
+  const { user } = smtpCredentials(provider);
+  const replyTo = payload.application.email?.trim();
+
+  return sendMailWithProvider(provider, {
+    from: `"Твой взгляд" <${user}>`,
+    to: adminEmail,
+    ...(replyTo ? { replyTo } : {}),
+    subject: payload.subject,
+    text: formatText(payload.application),
+    html: formatHtml(payload.application),
+  });
+}
+
+export async function sendCustomerConfirmation(application: AdminApplication) {
+  const provider = process.env.MAIL_PROVIDER?.trim().toLowerCase();
+  const to = application.email?.trim();
+
+  if (!to) {
+    console.info("[mail] skip customer confirmation — no email", {
+      id: application.application_id,
+    });
+    return { ok: true, mode: "skipped" as const };
   }
 
-  throw new Error(
-    `Mail provider "${provider}" is not implemented. Use MAIL_PROVIDER=gmail or unset it for mock.`,
-  );
+  if (!provider) {
+    console.info("[mail:mock] customer confirmation", {
+      to,
+      id: application.application_id,
+    });
+    return { ok: true, mode: "mock" as const };
+  }
+
+  const { user } = smtpCredentials(provider);
+  const { text, html } = customerCopy(application);
+  const type =
+    BOOKING_LABEL[application.booking_type] ?? application.booking_type;
+
+  return sendMailWithProvider(provider, {
+    from: `"Твой взгляд" <${user}>`,
+    to,
+    subject: `Заявку получили · ${type} · ${application.application_id}`,
+    text,
+    html,
+  });
 }

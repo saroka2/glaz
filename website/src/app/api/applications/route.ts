@@ -1,6 +1,14 @@
 import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
-import { sendAdminNotification, type AdminApplication } from "@/lib/mail";
+import {
+  sendAdminNotification,
+  sendCustomerConfirmation,
+  type AdminApplication,
+} from "@/lib/mail";
+import {
+  isTelegramConfigured,
+  sendAdminTelegram,
+} from "@/lib/telegram";
 import { getCertificateConfig } from "@/lib/cms";
 import { formatNominal } from "@/lib/certificates/layout";
 import { renderCertificateImage, saveCertificate } from "@/lib/certificates/render";
@@ -50,9 +58,12 @@ function validate(body: Partial<ApplicationPayload>) {
   if (!body.consent) return "Необходимо согласие на обработку персональных данных";
   if (!body.offer_accepted) return "Необходимо принять условия публичной оферты";
   if (!body.customer_name?.trim()) return "Укажите имя";
-  if (!body.phone?.trim() || body.phone.replace(/\D/g, "").length < 10)
-    return "Укажите корректный телефон";
-  if (!body.email?.includes("@")) return "Укажите корректный email";
+  const phoneDigits = body.phone?.replace(/\D/g, "") ?? "";
+  if (!body.phone?.trim() || phoneDigits.length !== 11 || !phoneDigits.startsWith("7"))
+    return "Укажите корректный телефон в формате +7…";
+  const email = body.email?.trim();
+  if (email && !isValidEmail(email))
+    return "Укажите корректный email или оставьте поле пустым";
   if (!body.booking_type || !BOOKING_TYPES.includes(body.booking_type))
     return "Выберите тип заявки";
   if (!body.city || !CITIES.includes(body.city)) return "Некорректный город";
@@ -76,9 +87,10 @@ export async function POST(request: Request) {
     }
 
     const isCertificate = body.booking_type === "certificate";
+    const emailKey = body.email?.trim() || "";
     const fingerprint = isCertificate
-      ? `${body.phone}|${body.email}|certificate|${body.certificate_amount}|${body.certificate_design_id}|${body.recipient_name ?? ""}`
-      : `${body.phone}|${body.email}|${body.booking_type}`;
+      ? `${body.phone}|${emailKey}|certificate|${body.certificate_amount}|${body.certificate_design_id}|${body.recipient_name ?? ""}`
+      : `${body.phone}|${emailKey}|${body.booking_type}`;
     const now = Date.now();
     const last = recent.get(fingerprint);
     if (last && now - last < 60_000) {
@@ -142,7 +154,7 @@ export async function POST(request: Request) {
       product: product || undefined,
       customer_name: body.customer_name!,
       phone: body.phone!,
-      email: body.email!,
+      email: body.email?.trim() || undefined,
       preferred_date: body.preferred_date,
       preferred_time: body.preferred_time,
       participants_count: body.participants_count
@@ -158,18 +170,52 @@ export async function POST(request: Request) {
       ...certificate,
     };
 
+    // Notify channels are isolated — never 500 the user for TG/SMTP failures.
+    let telegramDelivered = false;
+    let adminMailDelivered = false;
+
     try {
-      await sendAdminNotification({
+      const tg = await sendAdminTelegram(application);
+      telegramDelivered = tg.mode === "telegram";
+    } catch (telegramError) {
+      console.error("[applications] telegram failed", telegramError);
+    }
+
+    try {
+      const mail = await sendAdminNotification({
         subject: isCertificate
           ? `Сертификат · ${formatNominal(application.certificate_amount!)} ₽ · ${applicationId}`
           : `Заявка · ${service} · ${applicationId}`,
         application,
       });
-      recent.set(fingerprint, now);
-    } catch (error) {
-      recent.delete(fingerprint);
-      throw error;
+      adminMailDelivered = mail.mode !== "mock";
+    } catch (mailError) {
+      console.error("[applications] admin mail failed", mailError);
     }
+
+    try {
+      await sendCustomerConfirmation(application);
+    } catch (customerError) {
+      console.error("[applications] customer mail failed", customerError);
+    }
+
+    if (!telegramDelivered && !adminMailDelivered) {
+      console.info("[applications] fallback log — no admin channel delivered", {
+        id: application.application_id,
+        type: application.booking_type,
+        city: application.city,
+        service: application.service,
+        name: application.customer_name,
+        phone: application.phone,
+        email: application.email,
+        venue: application.venue,
+        event_type: application.event_type,
+        comment: application.comment,
+        telegram_configured: isTelegramConfigured(),
+      });
+    }
+
+    recent.set(fingerprint, now);
 
     if (isCertificate) {
       return NextResponse.json({

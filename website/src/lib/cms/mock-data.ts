@@ -9,10 +9,12 @@ import type {
   HomepageContent,
   ProcessStep,
   ProductItem,
+  ReviewItem,
   ReviewsConfig,
   ServiceItem,
 } from "@/lib/types";
 import catalog from "../../../public/images/eyes/catalog.json";
+import tyumen2gisReviews from "./tyumen-2gis-reviews.json";
 
 type CatalogRow = {
   id: string;
@@ -81,11 +83,11 @@ export const cities: City[] = [
 
 export const homepage: HomepageContent = {
   hero_title: "Твоя вселенная\nв твоих глазах",
-  hero_subtitle: "Каждый взгляд уникален. Мы помогаем увидеть это.",
+  hero_subtitle: "Макросъёмка радужки — Екатеринбург и Тюмень.",
   hero_image: "/images/eyes/hero/eye-41.webp",
   hero_cta: "Записаться",
-  final_cta_title: "Открой свою вселенную",
-  final_cta_button: "Записаться на съёмку",
+  final_cta_title: "Увидишь себя иначе",
+  final_cta_button: "Записаться",
 };
 
 function galleryPreviewUrl(src: string) {
@@ -276,6 +278,74 @@ export const services: ServiceItem[] = [
     sort_order: 14,
   },
 
+  // —— Екатеринбург: фото ауры ——
+  {
+    id: "svc-ekb-aura-photo",
+    city_id: "ekb",
+    name: "Фото ауры",
+    category: "aura",
+    description: "Портрет с ореолом и графики биоданных.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 700,
+    is_active: true,
+    sort_order: 100,
+  },
+  {
+    id: "svc-ekb-aura-two",
+    city_id: "ekb",
+    name: "Два фото ауры",
+    category: "aura",
+    description: "Два снимка с интервалом — динамика состояния.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 1200,
+    is_active: true,
+    sort_order: 101,
+  },
+  {
+    id: "svc-ekb-aura-express",
+    city_id: "ekb",
+    name: "Экспресс-диагностика ауры",
+    category: "aura",
+    description: "Фото и краткий отчёт по цветотипу.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 1400,
+    is_active: true,
+    sort_order: 102,
+  },
+  {
+    id: "svc-ekb-aura-brief",
+    city_id: "ekb",
+    name: "Краткая диагностика ауры",
+    category: "aura",
+    description: "Фото и развёрнутый отчёт по ауре.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 1700,
+    is_active: true,
+    sort_order: 103,
+  },
+  {
+    id: "svc-ekb-aura-full",
+    city_id: "ekb",
+    name: "Полная диагностика ауры",
+    category: "aura",
+    description: "Фото плюс отчёты по ауре и чакрам.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 2100,
+    is_active: true,
+    sort_order: 104,
+  },
+  {
+    id: "svc-ekb-aura-consult",
+    city_id: "ekb",
+    name: "Фото ауры с консультацией",
+    category: "aura",
+    description: "От 3 000 ₽ · фото и комментарий специалиста.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 3000,
+    is_active: true,
+    sort_order: 105,
+  },
+
   // —— Тюмень: фото радужки (печать в комплекте по формату) ——
   {
     id: "svc-tm-individual-a6",
@@ -419,6 +489,74 @@ export const services: ServiceItem[] = [
     price: 2500,
     is_active: true,
     sort_order: 13,
+  },
+
+  // —— Тюмень: фото ауры ——
+  {
+    id: "svc-tm-aura-photo",
+    city_id: "tyumen",
+    name: "Фото ауры",
+    category: "aura",
+    description: "Портрет с ореолом и графики биоданных.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 700,
+    is_active: true,
+    sort_order: 100,
+  },
+  {
+    id: "svc-tm-aura-two",
+    city_id: "tyumen",
+    name: "Два фото ауры",
+    category: "aura",
+    description: "Два снимка с интервалом — динамика состояния.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 1200,
+    is_active: true,
+    sort_order: 101,
+  },
+  {
+    id: "svc-tm-aura-express",
+    city_id: "tyumen",
+    name: "Экспресс-диагностика ауры",
+    category: "aura",
+    description: "Фото и краткий отчёт по цветотипу.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 1400,
+    is_active: true,
+    sort_order: 102,
+  },
+  {
+    id: "svc-tm-aura-brief",
+    city_id: "tyumen",
+    name: "Краткая диагностика ауры",
+    category: "aura",
+    description: "Фото и развёрнутый отчёт по ауре.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 1700,
+    is_active: true,
+    sort_order: 103,
+  },
+  {
+    id: "svc-tm-aura-full",
+    city_id: "tyumen",
+    name: "Полная диагностика ауры",
+    category: "aura",
+    description: "Фото плюс отчёты по ауре и чакрам.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 2100,
+    is_active: true,
+    sort_order: 104,
+  },
+  {
+    id: "svc-tm-aura-consult",
+    city_id: "tyumen",
+    name: "Фото ауры с консультацией",
+    category: "aura",
+    description: "От 3 000 ₽ · фото и комментарий специалиста.",
+    image_url: "/images/products/svc-aura.webp",
+    price: 3000,
+    is_active: true,
+    sort_order: 105,
   },
 ];
 
@@ -983,19 +1121,19 @@ const certificateShootTypes: CertificateShootOption[] = [
   {
     id: "individual",
     name: "Индивидуальная",
-    description: "Один взгляд — портрет радужки",
+    description: "Одна радужка",
     image_url: "/images/products/svc-individual-new-a6.webp",
   },
   {
     id: "pair",
     name: "Парная",
-    description: "Два взгляда в одном кадре",
+    description: "Две радужки",
     image_url: "/images/products/svc-pair-new-a6.webp",
   },
   {
     id: "family",
     name: "Семейная",
-    description: "Три и больше радужек вместе",
+    description: "Три и больше",
     image_url: "/images/products/svc-family3-new-a6.webp",
   },
 ];
@@ -1014,30 +1152,28 @@ export const processSteps: ProcessStep[] = [
   {
     id: "step-1",
     title: "Заявка",
-    description: "Оставьте заявку на сайте. Администратор свяжется с вами для уточнения деталей.",
+    description: "Пишете нам — перезвоним и уточним детали.",
     sort_order: 1,
     is_active: true,
   },
   {
     id: "step-2",
-    title: "Подтверждение",
-    description: "Согласуем дату, время и формат съёмки. Запись подтверждается только после разговора.",
+    title: "Слот",
+    description: "Согласуем день, время и формат. Без звонка запись не открывается.",
     sort_order: 2,
     is_active: true,
   },
   {
     id: "step-3",
     title: "Съёмка",
-    description:
-      "В студии делаем макросъёмку радужки. Подготовка и длительность — в блоке «Важно знать»; нюансы процесса подтвердит администратор.",
+    description: "Макро радужки в студии. Подготовка — в блоке «Важно знать».",
     sort_order: 3,
     is_active: true,
   },
   {
     id: "step-4",
-    title: "Результат",
-    description:
-      "Получаете готовую работу в выбранном формате. Сроки печати и выдачи подтверждаются после записи.",
+    title: "Готово",
+    description: "Печать или файл — в выбранном формате, сроки скажем после записи.",
     sort_order: 4,
     is_active: true,
   },
@@ -1046,52 +1182,68 @@ export const processSteps: ProcessStep[] = [
 export const faq: FaqItem[] = [
   {
     id: "faq-1",
-    question: "Нужна ли предварительная запись?",
-    answer: "Да. Съёмка проходит по предварительной заявке с подтверждением администратором.",
+    question: "Нужна ли запись?",
+    answer: "Да. Сначала заявка, потом подтверждение слота.",
     sort_order: 1,
     is_active: true,
   },
   {
     id: "faq-2",
     question: "Сколько длится съёмка?",
-    answer:
-      "Обычно от 15 до 40 минут — зависит от формата и числа участников. Точное время подтвердит администратор после заявки.",
+    answer: "Обычно 15–40 минут — зависит от формата и числа людей.",
     sort_order: 2,
     is_active: true,
   },
   {
     id: "faq-3",
-    question: "Можно ли прийти с ребёнком?",
-    answer:
-      "Детская съёмка возможна. Условия зависят от возраста — детали подтвердит администратор. Правила есть в блоке «Важно знать».",
+    question: "Можно с ребёнком?",
+    answer: "Да. Условия по возрасту — в «Важно знать» или уточним по телефону.",
     sort_order: 3,
     is_active: true,
   },
   {
     id: "faq-4",
-    question: "Нужно ли снимать контактные линзы?",
-    answer:
-      "Прозрачные линзы обычно не мешают. Цветные, тонированные или меньше радужки лучше снять. Подробности — в блоке «Важно знать».",
+    question: "Снимать линзы?",
+    answer: "Прозрачные можно оставить. Цветные и тонированные — лучше снять.",
     sort_order: 4,
     is_active: true,
   },
   {
     id: "faq-5",
-    question: "Когда будет готова печать?",
-    answer:
-      "Срок печати и выдачи зависит от формата и загрузки студии — точную дату подтвердит администратор.",
+    question: "Когда печать?",
+    answer: "Срок зависит от формата и загрузки — назовём после записи.",
     sort_order: 5,
     is_active: true,
   },
   {
     id: "faq-6",
-    question: "Что входит в цену съёмки?",
+    question: "Что в цене?",
     answer:
-      "В Тюмени в стоимость съёмки обычно входит печать выбранного формата; дополнения — рамка, полароид, сувениры, электронная версия — отдельно. В Екатеринбурге актуальные цены уточнит администратор.",
+      "В Тюмени обычно печать выбранного формата; рамка, сувениры и файл — отдельно. В Екатеринбурге актуальный прайс скажем при записи.",
     sort_order: 6,
     is_active: true,
   },
+  {
+    id: "faq-7",
+    question: "Что такое фото ауры?",
+    answer:
+      "Снимок вашего поля в цвете: ореол вокруг портрета и графики состояния. Это не макро радужки — отдельная услуга в студии.",
+    sort_order: 7,
+    is_active: true,
+  },
+  {
+    id: "faq-8",
+    question: "Чем тарифы ауры отличаются?",
+    answer:
+      "База — одно или два фото с графиками. Дальше глубина отчёта: экспресс, краткий, полный (аура и чакры). Консультация — отдельно, от 3 000 ₽.",
+    sort_order: 8,
+    is_active: true,
+  },
 ];
+
+const tyumenReviews = (tyumen2gisReviews.reviews as ReviewItem[]).filter(
+  (r) => r.rating >= 3.5 && r.text.trim().length > 0,
+);
 
 export const reviewsConfig: ReviewsConfig[] = [
   {
@@ -1104,7 +1256,10 @@ export const reviewsConfig: ReviewsConfig[] = [
     city_id: "tyumen",
     two_gis_url: "https://2gis.ru/tyumen/firm/70000001116470096",
     widget_html: "",
-    rating_placeholder: "Отзывы на карточке 2ГИС — без выдуманного рейтинга на сайте",
+    rating_placeholder: "Отзывы 2ГИС · Тюмень",
+    rating: tyumen2gisReviews.meta.rating,
+    review_count: tyumen2gisReviews.meta.count,
+    reviews: tyumenReviews,
   },
 ];
 

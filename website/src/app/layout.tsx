@@ -1,19 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Lobster, Manrope, Marck_Script } from "next/font/google";
+import { Lobster, Manrope, Marck_Script, Pacifico } from "next/font/google";
 import { AppToaster } from "@/components/AppToaster";
 import "./globals.css";
 
-/** Primary display — original editorial serif for headlines */
-const display = Cormorant_Garamond({
+/**
+ * Brand scripts (client picks): Pacifico · Lobster · Marck Script.
+ * Body stays Manrope — scripts only for short display lines.
+ */
+const pacifico = Pacifico({
   variable: "--font-display",
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-/** Script — handwritten message on gift certificates */
-const marck = Marck_Script({
-  variable: "--font-marck",
   subsets: ["latin", "cyrillic"],
   weight: "400",
   display: "swap",
@@ -21,6 +16,13 @@ const marck = Marck_Script({
 
 const lobster = Lobster({
   variable: "--font-lobster",
+  subsets: ["latin", "cyrillic"],
+  weight: "400",
+  display: "swap",
+});
+
+const marck = Marck_Script({
+  variable: "--font-marck",
   subsets: ["latin", "cyrillic"],
   weight: "400",
   display: "swap",
@@ -40,18 +42,17 @@ export const metadata: Metadata = {
     template: "%s · Твой взгляд",
   },
   description:
-    "Художественная макрофотография радужки глаза. Каждая радужка уникальна, как отдельная галактика. Студии в Екатеринбурге и Тюмени.",
+    "Макрофото радужки глаза в Екатеринбурге и Тюмени. Съёмка, печать и сувениры.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   openGraph: {
     title: "Твой взгляд — макрофотография радужки",
-    description:
-      "Художественная макрофотография радужки глаза в Екатеринбурге и Тюмени.",
+    description: "Макрофото радужки в Екатеринбурге и Тюмени.",
     locale: "ru_RU",
     type: "website",
     images: [{ url: "/images/eyes/hero/eye-41.webp" }],
   },
   icons: {
-    icon: "/images/brand/logo-mark-transparent.png",
+    icon: [{ url: "/images/brand/logo-mark-transparent.png", type: "image/png" }],
     apple: "/images/brand/logo-mark-transparent.png",
   },
   appleWebApp: {
@@ -75,7 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="ru"
       data-intro="pending"
-      className={`${display.variable} ${marck.variable} ${lobster.variable} ${sans.variable} h-full`}
+      className={`${pacifico.variable} ${lobster.variable} ${marck.variable} ${sans.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

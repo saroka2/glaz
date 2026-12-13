@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { CertificateConfig } from "@/lib/types";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -14,10 +14,11 @@ export function Certificates({ config }: { config: CertificateConfig }) {
     >
       <SectionAtmosphere place="start" />
       <div className="container-page relative z-[1]">
-        <Reveal mode="once">
+        <Reveal>
           <SectionHeading
-            title="Подарок, который открывает чужую вселенную"
-            description="Соберите сертификат сами: тип съёмки, дизайн, номинал и пару тёплых слов. Сумма и поздравление сразу появляются на макете."
+            title="Подарочный сертификат"
+            description="Тип съёмки, дизайн, сумма и короткое поздравление — сразу на макете."
+            face="marck"
           />
           <div className="mt-12">
             <CertificateBuilder config={config} />

@@ -166,11 +166,25 @@ export interface FaqItem {
   is_active: boolean;
 }
 
+export interface ReviewItem {
+  id: string;
+  rating: number;
+  author: string;
+  text: string;
+  date?: string | null;
+  answer?: string | null;
+}
+
 export interface ReviewsConfig {
   city_id: CityId;
   two_gis_url: string;
   widget_html: string;
   rating_placeholder: string;
+  /** Aggregate from 2GIS (or other source) */
+  rating?: number | null;
+  review_count?: number | null;
+  /** Curated / filtered reviews shown on site (e.g. rating ≥ 3.5) */
+  reviews?: ReviewItem[];
 }
 
 export type BookingType = "studio" | "outbound" | "certificate";
@@ -184,7 +198,8 @@ export interface ApplicationPayload {
   product?: string;
   customer_name: string;
   phone: string;
-  email: string;
+  /** Optional — confirmation mail only when present */
+  email?: string;
   preferred_date?: string;
   preferred_time?: string;
   /** Guests for outbound; unused for studio */

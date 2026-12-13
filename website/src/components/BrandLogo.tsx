@@ -18,7 +18,7 @@ export function BrandLogo({ size = "md", className = "", priority = false }: Bra
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/images/brand/logo-lockup.png?v=3"
+      src="/images/brand/logo-lockup.png?v=4"
       alt="Твой взгляд"
       width={1200}
       height={431}

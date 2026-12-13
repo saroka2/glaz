@@ -217,7 +217,7 @@ export function SiteIntro({ onComplete }: SiteIntroProps) {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/brand/logo-lockup.png?v=3"
+            src="/images/brand/logo-lockup.png?v=4"
             alt=""
             width={1200}
             height={431}

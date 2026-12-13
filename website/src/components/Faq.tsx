@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -17,8 +17,8 @@ const NOTES = [
     text: "Обычно 15–40 минут; точное время зависит от формата и числа участников.",
   },
   {
-    title: "Линзы и дети",
-    text: "Прозрачные линзы обычно ок; цветные лучше снять. Детская съёмка — по возрасту.",
+    title: "Аура",
+    text: "Отдельная услуга рядом с радужкой: фото поля, отчёты и консультация — в ценах и блоке «Аура».",
   },
 ] as const;
 
@@ -33,10 +33,10 @@ export function Faq({ items }: { items: FaqItem[] }) {
     >
       <SectionAtmosphere place="start" />
       <div className="container-page relative z-[1] grid gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:gap-14 lg:items-start">
-        <Reveal mode="once" className="faq-aside min-w-0">
+        <Reveal className="faq-aside min-w-0">
           <SectionHeading
-            title="Частые вопросы"
-            description="Коротко о записи, съёмке и печати. Если ответа нет — напишите в заявке, администратор уточнит."
+            title="Вопросы"
+            description="Запись, съёмка, печать. Нет ответа — напишите в заявке."
           />
           <ul className="faq-notes mt-10 space-y-5 border-t border-[var(--hairline)] pt-8">
             {NOTES.map((note) => (
