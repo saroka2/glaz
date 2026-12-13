@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import type { City, CityId, CertificateConfig } from "@/lib/types";
+import type { City, CityId, CertificateConfig, CertificateDesign, CertificateShootOption } from "@/lib/types";
 import { formatNominal } from "@/lib/certificates/layout";
 import {
   CERTIFICATE_SHOOT_LABELS,
@@ -36,13 +36,26 @@ export interface StepProps {
   idPrefix: string;
 }
 
-export function DesignStep({ form, update, config, idPrefix }: StepProps) {
+export interface DesignStepProps extends StepProps {
+  shootTypes: CertificateShootOption[];
+  designs: CertificateDesign[];
+  shootLegend: string;
+}
+
+export function DesignStep({
+  form,
+  update,
+  idPrefix,
+  shootTypes,
+  designs,
+  shootLegend,
+}: DesignStepProps) {
   return (
     <div className="grid gap-7">
       <fieldset className="min-w-0">
-        <legend className="text-sm text-mist">На какую съёмку подарок</legend>
+        <legend className="text-sm text-mist">{shootLegend}</legend>
         <div className="cert-shoot-grid mt-3">
-          {config.shootTypes.map((option) => (
+          {shootTypes.map((option) => (
             <label key={option.id} className="cert-option cert-shoot-option">
               <input
                 type="radio"
@@ -69,7 +82,7 @@ export function DesignStep({ form, update, config, idPrefix }: StepProps) {
       <fieldset className="min-w-0">
         <legend className="text-sm text-mist">Дизайн сертификата</legend>
         <div className="cert-design-grid mt-3">
-          {config.designs.map((design) => (
+          {designs.map((design) => (
             <label key={design.id} className="cert-option cert-design-option">
               <input
                 type="radio"

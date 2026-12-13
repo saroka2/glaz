@@ -290,6 +290,14 @@ img {
   line-height: 1.15;
 }
 
+/* Playfair — hero headline on the main page */
+.display-hero {
+  font-family: var(--font-hero), "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1.14;
+}
+
 /* Marck Script — soft accents, certificates, dock */
 .display-marck {
   font-family: var(--font-marck), cursive;
@@ -1266,6 +1274,34 @@ textarea.field {
 .cert-builder-panel {
   min-width: 0;
   padding: 1.5rem;
+}
+
+.cert-product-tabs {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.cert-product-tab {
+  min-height: 2.75rem;
+  padding: 0.35rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--mist);
+  transition:
+    color 200ms var(--ease-out),
+    background-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+.cert-product-tab[data-active] {
+  color: var(--void);
+  background: rgba(245, 240, 232, 0.95);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .cert-steps {

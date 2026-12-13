@@ -10,6 +10,7 @@ import { formatNominal } from "@/lib/certificates/layout";
 import { renderCertificateImage, saveCertificate } from "@/lib/certificates/render";
 import {
   amountError,
+  CERTIFICATE_PRODUCT_LABELS,
   CERTIFICATE_SHOOT_LABELS,
   deliveryDateError,
   isValidEmail,
@@ -29,12 +30,28 @@ function certificateCode() {
   return Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
 }
 
+function shootProduct(shoot: CertificateShootType) {
+  return shoot === "aura" ? "aura" : "iris";
+}
+
 function validateCertificate(body: Partial<ApplicationPayload>) {
   const config = getCertificateConfig();
-  if (!config.designs.some((d) => d.id === body.certificate_design_id))
-    return "Выберите дизайн сертификата";
+  const design = config.designs.find((d) => d.id === body.certificate_design_id);
+  if (!design?.is_active) return "Выберите дизайн сертификата";
   if (!body.certificate_shoot_type || !(body.certificate_shoot_type in CERTIFICATE_SHOOT_LABELS))
     return "Выберите тип съёмки";
+  const shoot = body.certificate_shoot_type;
+  const expectedProduct = shootProduct(shoot);
+  if (design.product !== expectedProduct) return "Дизайн не подходит к выбранной услуге";
+  const shootOption = config.shootTypes.find((s) => s.id === shoot);
+  if (!shootOption || shootOption.product !== expectedProduct) return "Выберите тип съёмки";
+  if (
+    body.certificate_product &&
+    body.certificate_product !== design.product &&
+    body.certificate_product !== expectedProduct
+  ) {
+    return "Некорректный тип сертификата";
+  }
   const amount = typeof body.certificate_amount === "number" ? body.certificate_amount : null;
   const amountProblem = amountError(amount, config);
   if (amountProblem) return amountProblem;
@@ -126,12 +143,14 @@ export async function POST(request: Request) {
       });
       await saveCertificate(applicationId, image);
 
-      service = `Подарочный сертификат · ${CERTIFICATE_SHOOT_LABELS[shootType]} · ${formatNominal(amount)} ₽`;
+      const certProduct = design.product;
+      service = `Подарочный сертификат · ${CERTIFICATE_PRODUCT_LABELS[certProduct]} · ${CERTIFICATE_SHOOT_LABELS[shootType]} · ${formatNominal(amount)} ₽`;
       product = `Дизайн «${design.name}»`;
       const siteUrl = process.env.SITE_URL?.replace(/\/$/, "") || new URL(request.url).origin;
       certificate = {
         certificate_design_id: design.id,
         certificate_shoot_type: shootType,
+        certificate_product: certProduct,
         certificate_amount: amount,
         certificate_message: message || undefined,
         recipient_name: recipientName || undefined,

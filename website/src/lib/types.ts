@@ -90,7 +90,9 @@ export interface HomepageContent {
   final_cta_button: string;
 }
 
-export type CertificateShootType = "individual" | "pair" | "family";
+export type CertificateProduct = "iris" | "aura";
+
+export type CertificateShootType = "individual" | "pair" | "family" | "aura";
 
 /**
  * Text field printed over a certificate design. All coordinates are in the
@@ -113,6 +115,7 @@ export interface CertificateTextBox {
 export interface CertificateDesign {
   id: string;
   name: string;
+  product: CertificateProduct;
   image_url: string;
   thumb_url: string;
   width: number;
@@ -135,6 +138,7 @@ export interface CertificateDenomination {
 
 export interface CertificateShootOption {
   id: CertificateShootType;
+  product: CertificateProduct;
   name: string;
   description: string;
   image_url: string;
@@ -217,6 +221,7 @@ export interface ApplicationPayload {
   offer_version?: string;
   certificate_design_id?: string;
   certificate_shoot_type?: CertificateShootType;
+  certificate_product?: CertificateProduct;
   certificate_amount?: number;
   certificate_message?: string;
   recipient_name?: string;

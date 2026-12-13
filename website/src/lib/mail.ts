@@ -1,6 +1,7 @@
 import dns from "node:dns";
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
+import { CERTIFICATE_PRODUCT_LABELS } from "@/lib/certificates/validation";
 import type { ApplicationPayload } from "@/lib/types";
 
 // Some VPN stacks break IPv6 SMTP handshakes first.
@@ -66,6 +67,13 @@ function linesFor(application: AdminApplication): Array<[string, string]> {
   if (application.venue) rows.push(["Площадка", application.venue]);
   if (application.event_type) rows.push(["Событие", application.event_type]);
   if (application.comment) rows.push(["Комментарий", application.comment]);
+  if (application.certificate_product) {
+    rows.push([
+      "Сертификат",
+      CERTIFICATE_PRODUCT_LABELS[application.certificate_product] ??
+        application.certificate_product,
+    ]);
+  }
   if (application.certificate_code) rows.push(["Код сертификата", application.certificate_code]);
   if (application.certificate_amount != null) {
     rows.push(["Номинал", `${application.certificate_amount} ₽`]);

@@ -1,9 +1,19 @@
-import type { CertificateConfig, CertificateShootType } from "@/lib/types";
+import type {
+  CertificateConfig,
+  CertificateProduct,
+  CertificateShootType,
+} from "@/lib/types";
 
 export const CERTIFICATE_SHOOT_LABELS: Record<CertificateShootType, string> = {
   individual: "индивидуальная съёмка",
   pair: "парная съёмка",
   family: "семейная съёмка",
+  aura: "диагностика ауры",
+};
+
+export const CERTIFICATE_PRODUCT_LABELS: Record<CertificateProduct, string> = {
+  iris: "Радужка",
+  aura: "Аура",
 };
 
 export const RECIPIENT_NAME_MAX = 40;

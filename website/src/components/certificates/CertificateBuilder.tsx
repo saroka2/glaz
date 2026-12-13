@@ -9,13 +9,18 @@ import { legalOperator } from "@/lib/legal";
 import { buildCertificateRuns, formatNominal } from "@/lib/certificates/layout";
 import {
   amountError,
-  CERTIFICATE_SHOOT_LABELS,
+  CERTIFICATE_PRODUCT_LABELS,
   deliveryDateError,
   isValidEmail,
   localDateString,
   sanitizeCertificateText,
 } from "@/lib/certificates/validation";
-import type { CertificateConfig, CityId } from "@/lib/types";
+import type { CertificateConfig, CertificateProduct, CityId } from "@/lib/types";
+import {
+  certificateDefaultsForProduct,
+  certificateDesignsFor,
+  certificateShootTypesFor,
+} from "@/components/certificates/certificateProduct";
 import { CertificatePreview } from "@/components/certificates/CertificatePreview";
 import { useCertificateMeasure } from "@/components/certificates/useCertificateMeasure";
 import {
@@ -42,10 +47,13 @@ const noopSubscribe = () => () => {};
 
 type Issued = { applicationId: string; code: string; url: string; message: string };
 
-function initialState(config: CertificateConfig): CertificateFormState {
+const PRODUCTS: CertificateProduct[] = ["iris", "aura"];
+
+function initialState(config: CertificateConfig, product: CertificateProduct = "iris"): CertificateFormState {
+  const { shootType, designId } = certificateDefaultsForProduct(config, product);
   return {
-    shootType: config.shootTypes[0]?.id ?? "individual",
-    designId: config.designs[0]?.id ?? "",
+    shootType,
+    designId,
     denominationId: config.denominations.find((d) => d.amount === 3000)?.id ?? config.denominations[0]?.id ?? "",
     customAmount: "",
     recipientName: "",
@@ -67,7 +75,8 @@ export function CertificateBuilder({ config }: { config: CertificateConfig }) {
   const reduceMotion = useReducedMotion();
   const measure = useCertificateMeasure();
 
-  const [form, setForm] = useState(() => initialState(config));
+  const [product, setProduct] = useState<CertificateProduct>("iris");
+  const [form, setForm] = useState(() => initialState(config, "iris"));
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<CertificateFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -92,8 +101,34 @@ export function CertificateBuilder({ config }: { config: CertificateConfig }) {
     });
   }, [step, issued, reduceMotion]);
 
-  const designIndex = Math.max(0, config.designs.findIndex((d) => d.id === form.designId));
-  const design = config.designs[designIndex];
+  const productShootTypes = useMemo(
+    () => certificateShootTypesFor(config, product),
+    [config, product],
+  );
+  const productDesigns = useMemo(
+    () => certificateDesignsFor(config, product),
+    [config, product],
+  );
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      if (window.location.hash !== "#certificates-aura") return;
+      setProduct("aura");
+      setForm((prev) => ({ ...prev, ...certificateDefaultsForProduct(config, "aura") }));
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, [config]);
+
+  function selectProduct(next: CertificateProduct) {
+    if (next === product) return;
+    setProduct(next);
+    setForm((prev) => ({ ...prev, ...certificateDefaultsForProduct(config, next) }));
+  }
+
+  const designIndex = Math.max(0, productDesigns.findIndex((d) => d.id === form.designId));
+  const design = productDesigns[designIndex] ?? productDesigns[0] ?? config.designs[0];
   const denomination = config.denominations.find((d) => d.id === form.denominationId);
   const amount =
     denomination?.amount ?? (form.customAmount ? Number(form.customAmount) : null);
@@ -198,12 +233,13 @@ export function CertificateBuilder({ config }: { config: CertificateConfig }) {
         body: JSON.stringify({
           booking_type: "certificate",
           city: cityId,
-          service: `Подарочный сертификат · ${CERTIFICATE_SHOOT_LABELS[form.shootType]}`,
+          service: `Подарочный сертификат · ${CERTIFICATE_PRODUCT_LABELS[product]}`,
           customer_name: form.buyerName.trim(),
           phone: form.phone.trim(),
           email: form.email.trim(),
           certificate_design_id: form.designId,
           certificate_shoot_type: form.shootType,
+          certificate_product: product,
           certificate_amount: amount,
           certificate_message: form.message.trim() || undefined,
           recipient_name: form.recipientName.trim() || undefined,
@@ -246,7 +282,7 @@ export function CertificateBuilder({ config }: { config: CertificateConfig }) {
     movedByUser.current = true;
     setIssued(null);
     setForm((prev) => ({
-      ...initialState(config),
+      ...initialState(config, product),
       buyerName: prev.buyerName,
       phone: prev.phone,
       email: prev.email,
@@ -276,7 +312,7 @@ export function CertificateBuilder({ config }: { config: CertificateConfig }) {
         <CertificatePreview
           design={design}
           designIndex={designIndex}
-          designCount={config.designs.length}
+          designCount={productDesigns.length}
           runs={layout.runs}
           label={previewLabel}
           debug={debug}
@@ -306,7 +342,31 @@ export function CertificateBuilder({ config }: { config: CertificateConfig }) {
           </div>
         ) : (
           <>
-            <ol className="cert-steps" aria-label="Шаги оформления">
+            <div
+              id="certificates-aura"
+              className="cert-product-tabs scroll-mt-[calc(var(--header-h)+0.75rem)]"
+              role="tablist"
+              aria-label="Тип подарочного сертификата"
+            >
+              {PRODUCTS.map((id) => {
+                const active = product === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className="cert-product-tab focus-ring"
+                    data-active={active ? "" : undefined}
+                    onClick={() => selectProduct(id)}
+                  >
+                    {CERTIFICATE_PRODUCT_LABELS[id]}
+                  </button>
+                );
+              })}
+            </div>
+
+            <ol className="cert-steps mt-5" aria-label="Шаги оформления">
               {STEPS.map((s, i) => {
                 const state = i === step ? "current" : i < step ? "done" : "todo";
                 return (
@@ -348,7 +408,16 @@ export function CertificateBuilder({ config }: { config: CertificateConfig }) {
                   exit={{ opacity: 0 }}
                   transition={{ duration: reduceMotion ? 0.1 : 0.18, ease: EASE_OUT }}
                 >
-                  {STEPS[step].id === "design" ? <DesignStep {...stepProps} /> : null}
+                  {STEPS[step].id === "design" ? (
+                    <DesignStep
+                      {...stepProps}
+                      shootTypes={productShootTypes}
+                      designs={productDesigns}
+                      shootLegend={
+                        product === "aura" ? "На что подарок" : "На какую съёмку подарок"
+                      }
+                    />
+                  ) : null}
                   {STEPS[step].id === "amount" ? <AmountStep {...stepProps} /> : null}
                   {STEPS[step].id === "message" ? (
                     <MessageStep {...stepProps} overflow={layout.messageOverflow} />

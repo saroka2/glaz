@@ -10,7 +10,7 @@ export function Certificates({ config }: { config: CertificateConfig }) {
   return (
     <section
       id="certificates"
-      className="certificates-section section-pad relative overflow-hidden border-t border-[var(--hairline)]"
+      className="certificates-section section-pad relative scroll-mt-[calc(var(--header-h)+0.75rem)] overflow-hidden border-t border-[var(--hairline)]"
     >
       <SectionAtmosphere place="start" />
       <div className="container-page relative z-[1]">

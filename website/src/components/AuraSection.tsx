@@ -120,6 +120,9 @@ export function AuraSection() {
               <Button href="#aura-diagnostics" variant="ghost">
                 Как выглядит диагностика
               </Button>
+              <Button href="#certificates-aura" variant="ghost">
+                Подарить сертификат
+              </Button>
               <Button href="#booking" variant="ghost">
                 Записаться
               </Button>
