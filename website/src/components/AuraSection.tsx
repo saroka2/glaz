@@ -22,6 +22,25 @@ const BLOCKS = [
   },
 ] as const;
 
+/** Sample diagnostics — sensor pad + two report layouts. */
+const DIAGNOSTICS = [
+  {
+    src: "/images/aura/aura-sensor.webp",
+    alt: "Планшет AURA Camera: датчики для кисти руки",
+    caption: "Съёмка: рука на датчиках",
+  },
+  {
+    src: "/images/aura/aura-report-a.webp",
+    alt: "Пример отчёта AURA Camera: аура, чакры и шкалы энергии",
+    caption: "Отчёт: поле и энергия",
+  },
+  {
+    src: "/images/aura/aura-report-b.webp",
+    alt: "Пример отчёта «Фото ауры и чакр»: силуэт, графики и чакры",
+    caption: "Отчёт: чакры и графики",
+  },
+] as const;
+
 /** Seven centers — labels for the diagram legend (reading order crown → root). */
 const CENTERS = [
   { id: "sahasrara", name: "Сахасрара", hint: "корона", tone: "var(--iris)" },
@@ -69,8 +88,11 @@ export function AuraSection() {
               face="pacifico"
             />
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button href="#services" variant="solid">
+              <Button href="#services-aura" variant="solid">
                 Смотреть цены
+              </Button>
+              <Button href="#aura-diagnostics" variant="ghost">
+                Как выглядит диагностика
               </Button>
               <Button href="#booking" variant="ghost">
                 Записаться
@@ -136,6 +158,42 @@ export function AuraSection() {
               </p>
             </Reveal>
           ))}
+        </div>
+
+        <div
+          id="aura-diagnostics"
+          className="mt-14 scroll-mt-[calc(var(--header-h)+0.75rem)] border-t border-[var(--hairline)] pt-10"
+        >
+          <Reveal>
+            <h3 className="display-marck text-2xl text-pearl sm:text-3xl">
+              Как выглядит диагностика
+            </h3>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist md:text-[0.95rem]">
+              Датчики кисти и примеры отчётов с графиками — так выглядит сеанс
+              фото ауры в студии.
+            </p>
+          </Reveal>
+
+          <ul className="mt-8 grid gap-5 sm:grid-cols-3 sm:gap-6">
+            {DIAGNOSTICS.map((item, i) => (
+              <Reveal key={item.src} delay={0.04 + i * 0.05} as="li">
+                <figure className="aura-diag">
+                  <div className="aura-diag__frame relative aspect-[4/5] overflow-hidden bg-void/50">
+                    <Image
+                      src={item.src}
+                      alt={item.alt}
+                      fill
+                      className="object-contain object-center p-2 sm:p-3"
+                      sizes="(max-width:640px) 100vw, 33vw"
+                    />
+                  </div>
+                  <figcaption className="mt-3 text-sm text-mist">
+                    {item.caption}
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

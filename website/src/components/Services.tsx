@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCity } from "@/context/CityContext";
@@ -198,6 +198,25 @@ export function Services({
   const auraPanelId = `${ids}-aura`;
   const reduceMotion = useReducedMotion();
 
+  // Deep-link from Aura section: #services-aura opens the aura price accordion.
+  useEffect(() => {
+    const openAuraFromHash = () => {
+      if (window.location.hash !== "#services-aura") return;
+      setAuraOpen(true);
+      setShootOpen(false);
+      // Let accordion expand, then scroll to the stable anchor.
+      window.requestAnimationFrame(() => {
+        document.getElementById("services-aura")?.scrollIntoView({
+          behavior: reduceMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      });
+    };
+    openAuraFromHash();
+    window.addEventListener("hashchange", openAuraFromHash);
+    return () => window.removeEventListener("hashchange", openAuraFromHash);
+  }, [reduceMotion]);
+
   const groupedProducts = useMemo(() => {
     return PRODUCT_GROUPS.map((group) => ({
       ...group,
@@ -275,7 +294,10 @@ export function Services({
             </div>
 
             {auraServices.length > 0 ? (
-              <div className="mt-4 border-t border-[var(--hairline)]">
+              <div
+                id="services-aura"
+                className="mt-4 scroll-mt-[calc(var(--header-h)+0.75rem)] border-t border-[var(--hairline)]"
+              >
                 <AccordionHeader
                   title="Фото ауры"
                   count={auraServices.length}

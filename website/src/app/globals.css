@@ -2595,6 +2595,12 @@ textarea.field {
   transition: transform 280ms var(--ease-out);
 }
 
+.aura-diag__frame {
+  border: 1px solid var(--hairline);
+  background: color-mix(in oklab, var(--void) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pearl) 4%, transparent);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .aura-block:hover {
     transform: translateY(-2px);
