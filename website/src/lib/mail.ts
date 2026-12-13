@@ -1,11 +1,19 @@
+import dns from "node:dns";
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import type { ApplicationPayload } from "@/lib/types";
 
+// Some VPN stacks break IPv6 SMTP handshakes first.
+try {
+  dns.setDefaultResultOrder("ipv4first");
+} catch {
+  /* Node < 17 */
+}
+
 /**
- * Mailer: admin notification + customer confirmation.
+ * Mailer: admin notification + optional customer confirmation.
  * Dev without MAIL_PROVIDER/ADMIN_EMAIL → console mock.
- * MAIL_PROVIDER=yandex → smtp.yandex.ru
+ * MAIL_PROVIDER=yandex → smtp.yandex.ru / smtp.yandex.com
  * MAIL_PROVIDER=gmail → smtp.gmail.com
  */
 
@@ -103,30 +111,38 @@ function smtpCredentials(provider: string) {
   return { user, pass };
 }
 
-/** Yandex often blocks/resets 465 on some networks — try STARTTLS 587 first, then SSL 465. */
+/** Yandex SMTP — try IPv4 + 587 STARTTLS, then 465 SSL (VPN often breaks one of them). */
 function yandexTransporters(user: string, pass: string): Transporter[] {
   const auth = { user, pass };
-  const common = {
-    host: "smtp.yandex.ru",
-    auth,
-    connectionTimeout: 12_000,
-    greetingTimeout: 12_000,
-    socketTimeout: 20_000,
-    tls: { minVersion: "TLSv1.2" as const, servername: "smtp.yandex.ru" },
-  };
-  return [
-    nodemailer.createTransport({
-      ...common,
-      port: 587,
-      secure: false,
-      requireTLS: true,
-    }),
-    nodemailer.createTransport({
-      ...common,
-      port: 465,
-      secure: true,
-    }),
-  ];
+  const hosts = ["smtp.yandex.ru", "smtp.yandex.com"] as const;
+  const variants: Transporter[] = [];
+
+  for (const host of hosts) {
+    const common = {
+      host,
+      auth,
+      // Prefer IPv4 — some VPNs mishandle IPv6 SMTP.
+      family: 4 as const,
+      connectionTimeout: 15_000,
+      greetingTimeout: 15_000,
+      socketTimeout: 25_000,
+      tls: { minVersion: "TLSv1.2" as const, servername: host },
+    };
+    variants.push(
+      nodemailer.createTransport({
+        ...common,
+        port: 587,
+        secure: false,
+        requireTLS: true,
+      }),
+      nodemailer.createTransport({
+        ...common,
+        port: 465,
+        secure: true,
+      }),
+    );
+  }
+  return variants;
 }
 
 function gmailTransporter(user: string, pass: string): Transporter {

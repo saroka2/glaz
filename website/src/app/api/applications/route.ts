@@ -5,10 +5,6 @@ import {
   sendCustomerConfirmation,
   type AdminApplication,
 } from "@/lib/mail";
-import {
-  isTelegramConfigured,
-  sendAdminTelegram,
-} from "@/lib/telegram";
 import { getCertificateConfig } from "@/lib/cms";
 import { formatNominal } from "@/lib/certificates/layout";
 import { renderCertificateImage, saveCertificate } from "@/lib/certificates/render";
@@ -170,37 +166,17 @@ export async function POST(request: Request) {
       ...certificate,
     };
 
-    // Notify channels are isolated — never 500 the user for TG/SMTP failures.
-    let telegramDelivered = false;
-    let adminMailDelivered = false;
-
+    // Only Yandex (or configured SMTP) email — Telegram intentionally unused.
     try {
-      const tg = await sendAdminTelegram(application);
-      telegramDelivered = tg.mode === "telegram";
-    } catch (telegramError) {
-      console.error("[applications] telegram failed", telegramError);
-    }
-
-    try {
-      const mail = await sendAdminNotification({
+      await sendAdminNotification({
         subject: isCertificate
           ? `Сертификат · ${formatNominal(application.certificate_amount!)} ₽ · ${applicationId}`
           : `Заявка · ${service} · ${applicationId}`,
         application,
       });
-      adminMailDelivered = mail.mode !== "mock";
     } catch (mailError) {
       console.error("[applications] admin mail failed", mailError);
-    }
-
-    try {
-      await sendCustomerConfirmation(application);
-    } catch (customerError) {
-      console.error("[applications] customer mail failed", customerError);
-    }
-
-    if (!telegramDelivered && !adminMailDelivered) {
-      console.info("[applications] fallback log — no admin channel delivered", {
+      console.info("[applications] undelivered application", {
         id: application.application_id,
         type: application.booking_type,
         city: application.city,
@@ -208,11 +184,20 @@ export async function POST(request: Request) {
         name: application.customer_name,
         phone: application.phone,
         email: application.email,
-        venue: application.venue,
-        event_type: application.event_type,
-        comment: application.comment,
-        telegram_configured: isTelegramConfigured(),
       });
+      return NextResponse.json(
+        {
+          error:
+            "Не удалось отправить заявку на почту студии. Попробуйте позже или напишите в мессенджер.",
+        },
+        { status: 502 },
+      );
+    }
+
+    try {
+      await sendCustomerConfirmation(application);
+    } catch (customerError) {
+      console.error("[applications] customer mail failed", customerError);
     }
 
     recent.set(fingerprint, now);
@@ -232,7 +217,7 @@ export async function POST(request: Request) {
       ok: true,
       application_id: applicationId,
       message:
-        "Заявка отправлена. Администратор свяжется с вами, чтобы уточнить детали и подтвердить запись.",
+        "Заявка отправлена на почту студии. Администратор свяжется с вами, чтобы уточнить детали.",
     });
   } catch (error) {
     console.error("[applications]", error);

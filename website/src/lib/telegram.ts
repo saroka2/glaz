@@ -108,6 +108,10 @@ export async function sendAdminTelegram(application: AdminApplication) {
     );
   }
 
+  console.info("[telegram] admin notification sent", {
+    id: application.application_id,
+    chat_id: chatId,
+  });
   return { ok: true as const, mode: "telegram" as const };
 }
 
