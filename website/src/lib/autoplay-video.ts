@@ -46,14 +46,8 @@ export function whenVideoCanPlay(
     el.addEventListener("canplay", onReady, { once: true });
     el.addEventListener("loadeddata", onReady, { once: true });
     el.addEventListener("error", onFail, { once: true });
-    // Kick decode if src is set but idle.
-    if (el.networkState === HTMLMediaElement.NETWORK_IDLE && el.readyState < 2) {
-      try {
-        el.load();
-      } catch {
-        /* ignore */
-      }
-    }
+    // Do not call el.load() here — it aborts an in-flight buffer and can
+    // leave hero clips stuck at readyState 0 on slower CDNs (Vercel).
   });
 }
 

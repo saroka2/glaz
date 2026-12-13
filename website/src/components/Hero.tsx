@@ -22,10 +22,15 @@ const HERO_RATES = [1, 1.2, 1] as const;
 const LOOP_CROSSFADE_S = 0.85;
 
 function setVideoSrc(el: HTMLVideoElement, src: string) {
-  if (el.dataset.src === src) return;
+  if (el.dataset.src === src && (el.currentSrc.endsWith(src) || el.getAttribute("src") === src)) {
+    return;
+  }
   el.dataset.src = src;
   el.src = src;
-  el.load();
+  // Avoid load() while a fetch is already in flight — aborts leave readyState 0.
+  if (el.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+    el.load();
+  }
 }
 
 function applyClipRate(el: HTMLVideoElement, clipIndex: number) {
@@ -86,8 +91,8 @@ export function Hero({
     activeRef.current = 0;
     swappingRef.current = false;
 
-    setVideoSrc(a, HERO_VIDEOS[0]);
-    setVideoSrc(b, HERO_VIDEOS[1 % HERO_VIDEOS.length]);
+    // JSX already sets video A src — only stamp dataset to avoid a second load().
+    a.dataset.src = HERO_VIDEOS[0];
     applyClipRate(a, 0);
     applyClipRate(b, 1);
     // Keep dark under intro — don't fight the opening ritual for bandwidth.
@@ -182,10 +187,13 @@ export function Hero({
         if (ok) {
           setOpacity(a, 0.8);
           markLive();
+          // Prefetch next clip only after the first is actually playing.
+          setVideoSrc(b, HERO_VIDEOS[1 % HERO_VIDEOS.length]);
         } else {
           // Still reveal the element; gesture handlers will retry play.
           setOpacity(a, 0.8);
           ensurePlaying();
+          setVideoSrc(b, HERO_VIDEOS[1 % HERO_VIDEOS.length]);
         }
       })();
     };
