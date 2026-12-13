@@ -83,7 +83,7 @@ export function AuraSection() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14">
           <Reveal>
             <SectionHeading
-              title="Аура"
+              title="Диагностика ауры"
               description="Увидеть своё поле в цвете — спокойный снимок состояния, без лишней мистики."
               face="pacifico"
             />
@@ -92,7 +92,7 @@ export function AuraSection() {
                 Смотреть цены
               </Button>
               <Button href="#aura-diagnostics" variant="ghost">
-                Диагностика ауры
+                Как выглядит диагностика
               </Button>
               <Button href="#booking" variant="ghost">
                 Записаться
@@ -166,7 +166,7 @@ export function AuraSection() {
         >
           <Reveal>
             <h3 className="display-marck text-2xl text-pearl sm:text-3xl">
-              Диагностика ауры
+              Как выглядит диагностика
             </h3>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist md:text-[0.95rem]">
               Датчики кисти и примеры отчётов с графиками — так выглядит сеанс
