@@ -1,0 +1,14 @@
+{
+  "name": "glaz",
+  "private": true,
+  "description": "Root shim so the Vercel «glaz» project builds the Next.js app in /website",
+  "scripts": {
+    "dev": "npm run dev --prefix website",
+    "build": "npm run build --prefix website",
+    "start": "npm run start --prefix website",
+    "lint": "npm run lint --prefix website"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
