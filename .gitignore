@@ -34,3 +34,5 @@ tg-inbox/inbox/
 # IDE
 .cursor/
 .vscode/
+.vercel
+.env*
