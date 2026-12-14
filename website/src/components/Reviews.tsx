@@ -182,9 +182,8 @@ export function Reviews({ config }: { config: ReviewsConfig[] }) {
                 <div className="border border-[var(--hairline)] p-8 md:p-12">
                   <p className="text-pearl text-lg">{city.city_name}</p>
                   <p className="mt-4 max-w-2xl text-mist leading-relaxed">
-                    Здесь будет официальный виджет или ссылка на карточку
-                    филиала в 2ГИС. Рейтинги не выдумываются — подключение после
-                    ID/URL от заказчика.
+                    Скоро подключим карточку филиала в 2ГИС — отзывы только из
+                    официального источника.
                   </p>
                   <div className="mt-8 flex flex-wrap gap-3">
                     <span className="border border-[var(--hairline)] px-4 py-2 text-sm text-mist">
@@ -201,7 +200,7 @@ export function Reviews({ config }: { config: ReviewsConfig[] }) {
                       </a>
                     ) : (
                       <span className="text-sm text-mist">
-                        URL 2ГИС — заполнить
+                        Ссылка появится позже
                       </span>
                     )}
                   </div>

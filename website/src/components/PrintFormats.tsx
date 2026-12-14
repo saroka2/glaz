@@ -10,7 +10,7 @@ const FORMATS = [
   {
     id: "a6",
     label: "A6",
-    width: "11 см",
+    width: "10 см",
     height: "15 см",
     src: "/images/products/format-a6-card.webp",
   },

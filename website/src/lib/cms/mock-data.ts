@@ -83,10 +83,10 @@ export const cities: City[] = [
 
 export const homepage: HomepageContent = {
   hero_title: "Твоя вселенная\nв твоих глазах",
-  hero_subtitle: "Макросъёмка радужки — Екатеринбург и Тюмень.",
+  hero_subtitle: "Макро радужки со съёмкой и печатью. Екатеринбург и Тюмень.",
   hero_image: "/images/eyes/hero/eye-41.webp",
   hero_cta: "Записаться",
-  final_cta_title: "Увидишь себя иначе",
+  final_cta_title: "Запишитесь — увидите себя иначе",
   final_cta_button: "Записаться",
 };
 
@@ -117,7 +117,7 @@ export const gallery: GalleryItem[] = [...rows]
   .sort((a, b) => a.sort_order - b.sort_order);
 
 /**
- * ЕКБ: цены пока по запросу.
+ * ЕКБ и Тюмень: прайс в `services`; ЕКБ дополнительно — фото на документы.
  * Тюмень: прайс филиала «Твой Взгляд» (Сити Молл) — синхронизирован с печатными прайсами.
  */
 export const services: ServiceItem[] = [
@@ -284,7 +284,7 @@ export const services: ServiceItem[] = [
     city_id: "ekb",
     name: "Фото ауры",
     category: "aura",
-    description: "Портрет с ореолом и графики биоданных.",
+    description: "Портрет с ореолом и графики показателей с датчиков.",
     image_url: "/images/products/svc-aura.webp",
     price: 700,
     is_active: true,
@@ -317,7 +317,7 @@ export const services: ServiceItem[] = [
     city_id: "ekb",
     name: "Краткая диагностика ауры",
     category: "aura",
-    description: "Фото и развёрнутый отчёт по ауре.",
+    description: "Фото и отчёт по ауре — глубже экспресса.",
     image_url: "/images/products/svc-aura.webp",
     price: 1700,
     is_active: true,
@@ -497,7 +497,7 @@ export const services: ServiceItem[] = [
     city_id: "tyumen",
     name: "Фото ауры",
     category: "aura",
-    description: "Портрет с ореолом и графики биоданных.",
+    description: "Портрет с ореолом и графики показателей с датчиков.",
     image_url: "/images/products/svc-aura.webp",
     price: 700,
     is_active: true,
@@ -530,7 +530,7 @@ export const services: ServiceItem[] = [
     city_id: "tyumen",
     name: "Краткая диагностика ауры",
     category: "aura",
-    description: "Фото и развёрнутый отчёт по ауре.",
+    description: "Фото и отчёт по ауре — глубже экспресса.",
     image_url: "/images/products/svc-aura.webp",
     price: 1700,
     is_active: true,
@@ -627,7 +627,7 @@ export const products: ProductItem[] = [
     city_id: "ekb",
     name: "Дизайн",
     category: "addon",
-    description: "Художественное оформление работы.",
+    description: "Оформление отпечатка: фон, текст, лёгкая ретушь. Детали при записи.",
     image_url: byId("eye-22").src,
     price: 500,
     dimensions: "",
@@ -869,7 +869,7 @@ export const products: ProductItem[] = [
     city_id: "tyumen",
     name: "Дизайн",
     category: "addon",
-    description: "Художественное оформление работы.",
+    description: "Оформление отпечатка: фон, текст, лёгкая ретушь. Детали при записи.",
     image_url: byId("eye-22").src,
     price: 500,
     dimensions: "",
@@ -1348,7 +1348,7 @@ export const faq: FaqItem[] = [
     id: "faq-6",
     question: "Что в цене?",
     answer:
-      "В Тюмени обычно печать выбранного формата; рамка, сувениры и файл — отдельно. В Екатеринбурге актуальный прайс скажем при записи.",
+      "В обоих городах в цене обычно печать выбранного формата; рамка, сувениры и файл — отдельно. Фото на документы — только в Екатеринбурге.",
     sort_order: 6,
     is_active: true,
   },
@@ -1364,7 +1364,7 @@ export const faq: FaqItem[] = [
     id: "faq-8",
     question: "Чем тарифы ауры отличаются?",
     answer:
-      "База — одно или два фото с графиками. Дальше глубина отчёта: экспресс, краткий, полный (аура и чакры). Консультация — отдельно, от 3 000 ₽.",
+      "База — одно или два фото с графиками. Дальше глубина: экспресс (цветотип), краткая (аура), полная (аура и чакры). Консультация — отдельно, от 3 000 ₽.",
     sort_order: 8,
     is_active: true,
   },
@@ -1379,7 +1379,7 @@ export const reviewsConfig: ReviewsConfig[] = [
     city_id: "ekb",
     two_gis_url: "",
     widget_html: "",
-    rating_placeholder: "2ГИС Екатеринбург — URL и виджет от заказчика",
+    rating_placeholder: "Отзывы 2ГИС · Екатеринбург",
   },
   {
     city_id: "tyumen",

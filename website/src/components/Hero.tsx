@@ -395,7 +395,7 @@ export function Hero({
           {/* Still underlay until motion starts (and always for reduced-motion). */}
           <Image
             src={content.hero_image}
-            alt="В каждом взгляде — своя галактика"
+            alt="Макросъёмка радужки — студия Твой взгляд"
             fill
             priority
             sizes="100vw"

@@ -30,7 +30,7 @@ export function Footer({ cities }: { cities: City[] }) {
           <p className="mb-3 text-sm text-mist">Навигация</p>
           <ul className="space-y-2 text-sm text-pearl">
             <li><a href="#gallery" className="link-quiet transition-colors duration-200">Галерея</a></li>
-            <li><a href="#services" className="link-quiet transition-colors duration-200">Услуги</a></li>
+            <li><a href="#services" className="link-quiet transition-colors duration-200">Цены</a></li>
             <li><a href="#aura" className="link-quiet transition-colors duration-200">Аура</a></li>
             <li><a href="#certificates" className="link-quiet transition-colors duration-200">Сертификаты</a></li>
             <li><a href="#booking" className="link-quiet transition-colors duration-200">Запись</a></li>

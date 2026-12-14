@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 
 const links = [
   { href: "#gallery", label: "Галерея", sections: ["gallery"] },
-  { href: "#services", label: "Услуги", sections: ["services", "formats"] },
+  { href: "#services", label: "Цены", sections: ["services", "formats"] },
   { href: "#aura", label: "Аура", sections: ["aura"] },
   { href: "#certificates", label: "Сертификаты", sections: ["certificates"] },
   { href: "#contacts", label: "Контакты", sections: ["contacts"] },
