@@ -149,7 +149,7 @@ export function AuraSection() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14">
           <Reveal className="min-w-0">
             <SectionHeading
-              title="Диагностика ауры"
+              title="Диагностика Ауры"
               description="Увидеть свою ауру в цвете — спокойный снимок состояния, без лишней мистики."
               face="pacifico"
             />
@@ -168,10 +168,13 @@ export function AuraSection() {
                 Смотреть цены
               </Button>
               <Button href="#aura-why" variant="ghost">
-                Зачем это
+                Самоосознание
               </Button>
               <Button href="#aura-diagnostics" variant="ghost">
                 Как выглядит диагностика
+              </Button>
+              <Button href="#aura-certificate" variant="ghost">
+                Сертификат соответствия
               </Button>
               <Button href="#certificates-aura" variant="ghost">
                 Подарить сертификат
@@ -245,6 +248,46 @@ export function AuraSection() {
               </p>
             </Reveal>
           ))}
+        </div>
+
+        <div
+          id="aura-certificate"
+          className="aura-cert mt-14 scroll-mt-[calc(var(--header-h)+0.75rem)] border-t border-[var(--hairline)] pt-10"
+        >
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-center lg:gap-12">
+            <Reveal className="min-w-0 max-w-xl">
+              <h2 className="display-marck text-2xl text-pearl sm:text-3xl">
+                Сертификат соответствия
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-mist text-pretty md:text-[0.95rem]">
+                Съёмка ауры идёт на аппарате «АУРАБУК» — устройство для регистрации
+                кожногальванической реакции. Есть сертификат соответствия системы
+                ГОСТ&nbsp;Р: можно открыть документ и убедиться сами.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-pearl/85 text-pretty md:text-[0.95rem]">
+                Без скрытых «чудо-приборов» — измерительный прибор с официальным
+                документом.
+              </p>
+            </Reveal>
+
+            <Reveal delay={0.06} className="min-w-0">
+              <figure className="aura-cert__frame mx-auto w-full max-w-md lg:ml-auto lg:mr-0 lg:max-w-none">
+                <div className="aura-cert__well relative aspect-[620/877] overflow-hidden">
+                  <Image
+                    src="/images/aura/aura-gost-certificate.webp"
+                    alt="Сертификат соответствия ГОСТ Р на аппарат АУРАБУК для регистрации кожногальванической реакции"
+                    fill
+                    className="object-contain object-center p-2 sm:p-3"
+                    sizes="(max-width:1024px) 90vw, 26rem"
+                    loading="lazy"
+                  />
+                </div>
+                <figcaption className="aura-cert__caption">
+                  ГОСТ&nbsp;Р · аппарат «АУРАБУК» · №&nbsp;POCC&nbsp;RU.MH05.H00532
+                </figcaption>
+              </figure>
+            </Reveal>
+          </div>
         </div>
 
         <div

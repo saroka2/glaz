@@ -2731,6 +2731,33 @@ textarea.field {
   transition: transform 280ms var(--ease-out);
 }
 
+.aura-cert__frame {
+  border: 1px solid var(--hairline);
+  background: color-mix(in oklab, var(--void) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pearl) 4%, transparent);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.aura-cert__well {
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--pearl) 6%, transparent),
+      transparent 42%
+    ),
+    color-mix(in oklab, var(--void) 55%, transparent);
+}
+
+.aura-cert__caption {
+  padding: 0.65rem 0.85rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--mist);
+  border-top: 1px solid var(--hairline);
+  background: color-mix(in oklab, var(--void) 82%, transparent);
+}
+
 .aura-diag__frame {
   border: 1px solid var(--hairline);
   background: color-mix(in oklab, var(--void) 70%, transparent);
