@@ -782,6 +782,17 @@ textarea.field {
   animation-play-state: paused !important;
 }
 
+/* Single photo: no loop clone, no edge fade — one tile only */
+.gallery-marquee[data-loop="false"] {
+  mask-image: none;
+  overflow: visible;
+}
+
+.gallery-marquee[data-loop="false"] .gallery-marquee-track {
+  animation: none !important;
+  will-change: auto;
+}
+
 /* Gallery orbit: ambient spin of the process-outbound media stack (scoped). */
 .gallery-orbit {
   overflow: hidden;
@@ -2238,6 +2249,9 @@ textarea.field {
   .gallery-marquee[data-paused="true"] .gallery-marquee-track {
     animation-play-state: paused !important;
   }
+  .gallery-marquee[data-loop="false"] .gallery-marquee-track {
+    animation: none !important;
+  }
 
   /* Masonry entrance: opacity only, keep brief delay */
   .gallery-masonry .gallery-tile,
@@ -2593,28 +2607,61 @@ textarea.field {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  isolation: isolate;
+  transform: translateZ(0);
 }
 
 .aura-cosmos__img {
-  opacity: 0.55;
-  transform: scale(1.06);
-  animation: aura-cosmos-drift 48s var(--ease-in-out) infinite alternate;
+  opacity: 0.8;
+  transform: scale(1.04);
+}
+
+.aura-cosmos__img--underlay {
+  opacity: 0.45;
+}
+
+.aura-cosmos__video {
+  opacity: 0.9;
+}
+
+/* ~30% soft — backdrop samples video inside isolated stack */
+.aura-cosmos__frost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(7, 8, 10, 0.08);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
 }
 
 .aura-cosmos__veil {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background:
-    linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--void) 55%, transparent) 0%,
-      color-mix(in oklab, var(--void) 78%, transparent) 55%,
-      var(--void) 100%
+    radial-gradient(
+      ellipse 70% 65% at 70% 45%,
+      transparent 0%,
+      rgba(7, 8, 10, 0.35) 55%,
+      rgba(7, 8, 10, 0.82) 100%
     ),
     radial-gradient(
-      ellipse 60% 50% at 70% 30%,
-      color-mix(in oklab, var(--iris) 18%, transparent),
-      transparent 70%
+      ellipse 95% 90% at 12% 70%,
+      rgba(7, 8, 10, 0.88) 0%,
+      rgba(7, 8, 10, 0.45) 42%,
+      transparent 72%
+    ),
+    linear-gradient(
+      to top,
+      rgba(7, 8, 10, 0.95) 0%,
+      rgba(7, 8, 10, 0.55) 22%,
+      rgba(7, 8, 10, 0.18) 48%,
+      transparent 72%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(7, 8, 10, 0.45) 0%,
+      transparent 28%
     );
 }
 
@@ -2650,6 +2697,7 @@ textarea.field {
 
 .aura-nebula {
   position: absolute;
+  z-index: 3;
   width: min(70vw, 28rem);
   height: min(70vw, 28rem);
   right: -8%;
@@ -2662,7 +2710,7 @@ textarea.field {
     transparent 70%
   );
   filter: blur(2px);
-  opacity: 0.35;
+  opacity: 0.28;
   animation: aura-nebula-breathe 9s var(--ease-in-out) infinite alternate;
   will-change: transform, opacity;
 }

@@ -1,11 +1,17 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 import { SectionAtmosphere } from "@/components/SectionAtmosphere";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/Button";
+import { HeroStars } from "@/components/HeroStars";
+import { bindAmbientAutoplay } from "@/lib/autoplay-video";
+
+const AURA_VIDEO_SRC = "/videos/aura-bg.mp4";
+const AURA_VIDEO_POSTER = "/images/aura/aura-bg-poster.webp";
 
 function diagTileClass(index: number) {
   const rhythm = index % 3;
@@ -120,29 +126,77 @@ function AuraDiagnosticsCarousel() {
 
 export function AuraSection() {
   const reduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const el = videoRef.current;
+    if (!section || !el || reduceMotion) return;
+
+    let inView = false;
+    const binding = bindAmbientAutoplay(el, {
+      when: () => inView,
+    });
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = Boolean(entry?.isIntersecting);
+        if (inView) binding.tryPlay();
+        else el.pause();
+      },
+      { threshold: 0.05, rootMargin: "12% 0px" },
+    );
+    io.observe(section);
+
+    return () => {
+      io.disconnect();
+      binding.dispose();
+      el.pause();
+    };
+  }, [reduceMotion]);
 
   return (
     <section
+      ref={sectionRef}
       id="aura"
       className="aura-section section-pad relative overflow-hidden border-t border-[var(--hairline)]"
       data-reduced-motion={reduceMotion ? "true" : undefined}
     >
-      <SectionAtmosphere place="mid" />
+      <SectionAtmosphere place="mid" soft />
 
-      {/* Cosmos plate */}
+      {/* Full-bleed ambient video — same language as hero: media + veil + stars */}
       <div className="aura-cosmos" aria-hidden="true">
         <Image
-          src="/images/atmosphere/aura-cosmos.webp"
+          src={AURA_VIDEO_POSTER}
           alt=""
           fill
-          className="aura-cosmos__img object-cover object-center"
+          className={`aura-cosmos__img object-cover object-center ${
+            reduceMotion ? "" : "aura-cosmos__img--underlay"
+          }`}
           sizes="100vw"
           priority={false}
         />
+        {!reduceMotion && (
+          <video
+            ref={videoRef}
+            className="ambient-video aura-cosmos__video absolute inset-0 h-full w-full object-cover object-center"
+            src={AURA_VIDEO_SRC}
+            poster={AURA_VIDEO_POSTER}
+            muted
+            loop
+            playsInline
+            autoPlay
+            preload="metadata"
+          />
+        )}
+        {/* Soften video ~30% without filter on <video> (Chromium decode) */}
+        <div className="aura-cosmos__frost" />
         <div className="aura-cosmos__veil" />
-        <div className="aura-stars aura-stars--a" />
-        <div className="aura-stars aura-stars--b" />
-        <div className="aura-nebula" />
+        <div className="pointer-events-none absolute inset-0 z-[3]">
+          <HeroStars enabled={!reduceMotion} />
+        </div>
+        <div className="aura-nebula z-[3]" />
       </div>
 
       <div className="container-page relative z-[1]">
@@ -231,21 +285,22 @@ export function AuraSection() {
 
         <div
           id="aura-process"
-          className="mt-14 scroll-mt-[calc(var(--header-h)+0.75rem)] grid gap-8 border-t border-[var(--hairline)] pt-10 sm:grid-cols-3 sm:gap-10"
+          className="mt-14 scroll-mt-[calc(var(--header-h)+0.75rem)] grid gap-4 border-t border-[var(--hairline)] pt-10 sm:grid-cols-3 sm:gap-5"
         >
           {BLOCKS.map((block, i) => (
             <Reveal
               key={block.title}
               delay={0.03 + i * 0.05}
-              as="article"
-              className="aura-block"
+              className="min-w-0 h-full"
             >
-              <h3 className="display-marck text-xl text-pearl sm:text-2xl">
-                {block.title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-mist text-pretty md:text-[0.95rem]">
-                {block.text}
-              </p>
+              <article className="process-outbound-glass aura-block block h-full w-full">
+                <h3 className="display-marck text-xl text-pearl sm:text-2xl [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
+                  {block.title}
+                </h3>
+                <p className="process-outbound-cell-copy mt-3 text-pretty md:text-[0.95rem]">
+                  {block.text}
+                </p>
+              </article>
             </Reveal>
           ))}
         </div>
@@ -256,18 +311,20 @@ export function AuraSection() {
         >
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-center lg:gap-12">
             <Reveal className="min-w-0 max-w-xl">
-              <h2 className="display-marck text-2xl text-pearl sm:text-3xl">
-                Сертификат соответствия
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-mist text-pretty md:text-[0.95rem]">
-                Съёмка ауры идёт на аппарате «АУРАБУК» — устройство для регистрации
-                кожногальванической реакции. Есть сертификат соответствия системы
-                ГОСТ&nbsp;Р: можно открыть документ и убедиться сами.
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-pearl/85 text-pretty md:text-[0.95rem]">
-                Без скрытых «чудо-приборов» — измерительный прибор с официальным
-                документом.
-              </p>
+              <div className="process-outbound-glass block w-full">
+                <h2 className="display-marck text-2xl text-pearl sm:text-3xl [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
+                  Сертификат соответствия
+                </h2>
+                <p className="process-outbound-cell-copy mt-4 text-pretty md:text-[0.95rem]">
+                  Съёмка ауры идёт на аппарате «АУРАБУК» — устройство для регистрации
+                  кожногальванической реакции. Есть сертификат соответствия системы
+                  ГОСТ&nbsp;Р: можно открыть документ и убедиться сами.
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-pearl/90 text-pretty md:text-[0.95rem] [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
+                  Без скрытых «чудо-приборов» — измерительный прибор с официальным
+                  документом.
+                </p>
+              </div>
             </Reveal>
 
             <Reveal delay={0.06} className="min-w-0">
@@ -295,23 +352,22 @@ export function AuraSection() {
           className="aura-why mt-14 scroll-mt-[calc(var(--header-h)+0.75rem)] border-t border-[var(--hairline)] pt-10"
         >
           <Reveal className="max-w-3xl">
-            <h2 className="display-marck text-2xl text-pearl sm:text-3xl">
-              Зачем нужна фотография ауры?
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-mist text-pretty md:text-[0.95rem]">
-              Фотография ауры — способ лучше узнать себя: увидеть внутреннее
-              состояние и особенности личности. Когда образ жизни и внешние
-              обстоятельства расходятся с потребностями, появляется стресс и
-              ощущение нереализованности — снимок ауры помогает заметить это
-              вовремя.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.08} className="mt-6 max-w-3xl">
-            <p className="text-sm leading-relaxed text-pearl/85 text-pretty md:text-[0.95rem]">
-              Инструмент самопознания: взглянуть на себя иначе и уделить
-              внимание внутренней гармонии.
-            </p>
+            <div className="process-outbound-glass block w-full">
+              <h2 className="display-marck text-2xl text-pearl sm:text-3xl [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
+                Зачем нужна фотография ауры?
+              </h2>
+              <p className="process-outbound-cell-copy mt-4 text-pretty md:text-[0.95rem]">
+                Фотография ауры — способ лучше узнать себя: увидеть внутреннее
+                состояние и особенности личности. Когда образ жизни и внешние
+                обстоятельства расходятся с потребностями, появляется стресс и
+                ощущение нереализованности — снимок ауры помогает заметить это
+                вовремя.
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-pearl/90 text-pretty md:text-[0.95rem] [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
+                Инструмент самопознания: взглянуть на себя иначе и уделить
+                внимание внутренней гармонии.
+              </p>
+            </div>
           </Reveal>
         </div>
 
@@ -320,13 +376,15 @@ export function AuraSection() {
           className="mt-14 scroll-mt-[calc(var(--header-h)+0.75rem)] border-t border-[var(--hairline)] pt-10"
         >
           <Reveal>
-            <h3 className="display-marck text-2xl text-pearl sm:text-3xl">
-              Как выглядит диагностика
-            </h3>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist md:text-[0.95rem]">
-              Датчики кисти и примеры отчётов с графиками — так выглядит сеанс
-              фото ауры в студии.
-            </p>
+            <div className="process-outbound-glass block w-full max-w-2xl">
+              <h3 className="display-marck text-2xl text-pearl sm:text-3xl [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
+                Как выглядит диагностика
+              </h3>
+              <p className="process-outbound-cell-copy mt-3 text-pretty md:text-[0.95rem]">
+                Датчики кисти и примеры отчётов с графиками — так выглядит сеанс
+                фото ауры в студии.
+              </p>
+            </div>
           </Reveal>
 
           <Reveal delay={0.06} className="mt-8">

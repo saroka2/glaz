@@ -211,17 +211,24 @@ export function Gallery({
           <div
             key={filter}
             className={`gallery-marquee ${isMobile ? "mt-6" : "mt-10"}`}
+            data-loop={visible.length > 1 ? "true" : "false"}
             data-paused={
-              active !== null || preferReduce || reducedMotion ? "true" : undefined
+              active !== null ||
+              preferReduce ||
+              reducedMotion ||
+              visible.length <= 1
+                ? "true"
+                : undefined
             }
             onPointerDown={(e) => {
-              if (e.pointerType === "touch") {
+              if (e.pointerType === "touch" && visible.length > 1) {
                 e.currentTarget.setAttribute("data-paused", "true");
               }
             }}
             onPointerUp={(e) => {
               if (
                 e.pointerType === "touch" &&
+                visible.length > 1 &&
                 active === null &&
                 !preferReduce &&
                 !reducedMotion
@@ -232,6 +239,7 @@ export function Gallery({
             onPointerCancel={(e) => {
               if (
                 e.pointerType === "touch" &&
+                visible.length > 1 &&
                 active === null &&
                 !preferReduce &&
                 !reducedMotion
@@ -241,7 +249,7 @@ export function Gallery({
             }}
           >
             <div className="gallery-marquee-track">
-              {[0, 1].flatMap((copy) =>
+              {(visible.length > 1 ? [0, 1] : [0]).flatMap((copy) =>
                 visible.map((item, index) => (
                   <button
                     key={`${copy}-${item.id}`}
