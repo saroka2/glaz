@@ -3,7 +3,9 @@
 type Props = {
   children: React.ReactNode;
   href?: string;
-  onClick?: () => void;
+  onClick?: (
+    e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
+  ) => void;
   variant?: "solid" | "ghost";
   type?: "button" | "submit";
   className?: string;

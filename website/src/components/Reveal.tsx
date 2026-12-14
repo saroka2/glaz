@@ -36,6 +36,22 @@ function inEnterZone(el: HTMLElement) {
 }
 
 /**
+ * After layout jumps / programmatic scroll (accordion, deep-links),
+ * refresh ScrollTrigger and force-show reveals currently in view.
+ * Without this, directional hide can leave opacity:0 forever.
+ */
+export function syncVisibleReveals() {
+  ScrollTrigger.refresh();
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) return;
+  document.querySelectorAll<HTMLElement>(".scroll-reveal").forEach((el) => {
+    if (inEnterZone(el)) {
+      gsap.set(el, { opacity: 1, y: 0 });
+    }
+  });
+}
+
+/**
  * Scroll reveal — transform + opacity only.
  * Purpose: spatial continuity while scrolling (marketing).
  * Down → enter from below / exit up; up → enter from above / exit down.
@@ -129,9 +145,13 @@ export function Reveal({
         end: "bottom 12%",
         invalidateOnRefresh: true,
         onEnter: () => show(travel),
-        onLeave: () => hide(-travel),
+        onLeave: () => {
+          if (!inEnterZone(el)) hide(-travel);
+        },
         onEnterBack: () => show(-travel),
-        onLeaveBack: () => hide(travel),
+        onLeaveBack: () => {
+          if (!inEnterZone(el)) hide(travel);
+        },
       });
     }, el);
 
@@ -145,11 +165,13 @@ export function Reveal({
 
     requestAnimationFrame(sync);
     window.addEventListener("load", sync, { once: true });
+    window.addEventListener("reveal:sync", sync);
     syncTimer = window.setTimeout(sync, 450);
 
     return () => {
       window.clearTimeout(syncTimer);
       window.removeEventListener("load", sync);
+      window.removeEventListener("reveal:sync", sync);
       ctx.revert();
     };
   }, [mode, delay]);

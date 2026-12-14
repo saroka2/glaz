@@ -56,7 +56,7 @@ export const cities: City[] = [
     two_gis_widget: "",
     messenger_telegram: "https://t.me/+79046163747",
     messenger_whatsapp: "https://wa.me/79046163747",
-    messenger_max: "",
+    messenger_max: "https://max.ru/u/f9LHodD0cOITv8fP8YJtM4WiEzIM6wDqdkWo4aYT2xOTAh4m8mgrfJBOqU8",
     studio_photo: "/images/branches/ekb-mega-v3.webp",
     is_active: true,
   },
@@ -74,7 +74,7 @@ export const cities: City[] = [
     two_gis_widget: "",
     messenger_telegram: "https://t.me/+79963213035",
     messenger_whatsapp: "https://wa.me/79963213035",
-    messenger_max: "",
+    messenger_max: "https://max.ru/u/f9LHodD0cOJlbHCGg8UFP4n8kJhucZ_AiNgaO8P85zv_VMYB56q1LZzK2ys",
     studio_photo: "/images/branches/studio-kiosk.webp",
     studio_video: "/videos/tyumen-studio.mp4",
     is_active: true,
@@ -1054,6 +1054,65 @@ export const products: ProductItem[] = [
 
 const LIGHT_INK = "#F2EFE8";
 
+/** Aura certificate art: form fields on the right (НОМИНАЛ / ДЛЯ / КОД …). */
+const AURA_CERT_FIELDS_GOLD = {
+  nominal: {
+    x: 618,
+    y: 398,
+    width: 175,
+    fontSize: 30,
+    minFontSize: 20,
+    color: "#F0CE85",
+    align: "center" as const,
+  },
+  message: {
+    x: 618,
+    y: 448,
+    width: 280,
+    fontSize: 20,
+    minFontSize: 13,
+    color: LIGHT_INK,
+    align: "left" as const,
+    lineGap: 26,
+    maxLines: 2,
+  },
+  code: {
+    x: 738,
+    y: 496,
+    width: 160,
+    fontSize: 14,
+    minFontSize: 9,
+    color: LIGHT_INK,
+    align: "left" as const,
+  },
+};
+
+/** Aura «Космос»: поля ниже — другой макет под слоган. */
+const AURA_CERT_FIELDS_COSMOS = {
+  nominal: { ...AURA_CERT_FIELDS_GOLD.nominal, y: 428 },
+  message: { ...AURA_CERT_FIELDS_GOLD.message, y: 478 },
+  code: { ...AURA_CERT_FIELDS_GOLD.code, y: 526 },
+};
+
+const AURA_CERT_FIELDS_INK = {
+  nominal: {
+    ...AURA_CERT_FIELDS_GOLD.nominal,
+    color: "#6B4A16",
+    fontSize: 28,
+    minFontSize: 18,
+  },
+  message: {
+    ...AURA_CERT_FIELDS_GOLD.message,
+    color: "#2E2A26",
+    fontSize: 19,
+    minFontSize: 12,
+  },
+  code: {
+    ...AURA_CERT_FIELDS_GOLD.code,
+    color: "#2E2A26",
+  },
+};
+
 const certificateDesigns: CertificateDesign[] = [
   {
     id: "geo",
@@ -1119,9 +1178,9 @@ const certificateDesigns: CertificateDesign[] = [
     thumb_url: "/images/certificates/cert-design-aura-cosmos-thumb.webp",
     width: 1024,
     height: 682,
-    nominal: { x: 680, y: 344, width: 194, fontSize: 34, minFontSize: 22, color: "#F0CE85", align: "center" },
-    message: { x: 430, y: 459, width: 445, fontSize: 24, minFontSize: 15, color: LIGHT_INK, align: "left", lineGap: 33.7, maxLines: 4 },
-    code: { x: 374, y: 634, width: 56, fontSize: 15, minFontSize: 9, color: LIGHT_INK, align: "left" },
+    nominal: AURA_CERT_FIELDS_COSMOS.nominal,
+    message: AURA_CERT_FIELDS_COSMOS.message,
+    code: AURA_CERT_FIELDS_COSMOS.code,
     is_active: true,
     sort_order: 1,
   },
@@ -1133,9 +1192,9 @@ const certificateDesigns: CertificateDesign[] = [
     thumb_url: "/images/certificates/cert-design-aura-hand-thumb.webp",
     width: 1024,
     height: 682,
-    nominal: { x: 680, y: 344, width: 194, fontSize: 34, minFontSize: 22, color: "#F0CE85", align: "center" },
-    message: { x: 430, y: 459, width: 445, fontSize: 24, minFontSize: 15, color: LIGHT_INK, align: "left", lineGap: 33.7, maxLines: 4 },
-    code: { x: 374, y: 634, width: 56, fontSize: 15, minFontSize: 9, color: LIGHT_INK, align: "left" },
+    nominal: AURA_CERT_FIELDS_GOLD.nominal,
+    message: AURA_CERT_FIELDS_GOLD.message,
+    code: AURA_CERT_FIELDS_GOLD.code,
     is_active: true,
     sort_order: 2,
   },
@@ -1147,9 +1206,9 @@ const certificateDesigns: CertificateDesign[] = [
     thumb_url: "/images/certificates/cert-design-aura-light-thumb.webp",
     width: 1024,
     height: 682,
-    nominal: { x: 306, y: 363, width: 179, fontSize: 34, minFontSize: 22, color: "#6B4A16", align: "center" },
-    message: { x: 56, y: 474, width: 501, fontSize: 22, minFontSize: 14, color: "#2E2A26", align: "left", lineGap: 30, maxLines: 4 },
-    code: { x: 199, y: 622, width: 44, fontSize: 14, minFontSize: 9, color: "#2E2A26", align: "left" },
+    nominal: AURA_CERT_FIELDS_INK.nominal,
+    message: AURA_CERT_FIELDS_INK.message,
+    code: AURA_CERT_FIELDS_INK.code,
     is_active: true,
     sort_order: 3,
   },
@@ -1161,9 +1220,9 @@ const certificateDesigns: CertificateDesign[] = [
     thumb_url: "/images/certificates/cert-design-aura-newyear-thumb.webp",
     width: 1024,
     height: 682,
-    nominal: { x: 302, y: 363, width: 187, fontSize: 34, minFontSize: 22, color: "#F0CE85", align: "center" },
-    message: { x: 58, y: 468, width: 502, fontSize: 22, minFontSize: 14, color: LIGHT_INK, align: "left", lineGap: 29.5, maxLines: 4 },
-    code: { x: 198, y: 633, width: 57, fontSize: 14, minFontSize: 9, color: LIGHT_INK, align: "left" },
+    nominal: { ...AURA_CERT_FIELDS_INK.nominal, color: "#8B5E1A" },
+    message: AURA_CERT_FIELDS_INK.message,
+    code: AURA_CERT_FIELDS_INK.code,
     is_active: true,
     sort_order: 4,
   },

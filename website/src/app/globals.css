@@ -337,8 +337,27 @@ img {
   font-family: var(--font-marck), cursive;
   font-weight: 400;
   letter-spacing: 0.02em;
+  color: color-mix(in oklab, var(--pearl) 55%, transparent);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
   filter: none;
+  transition:
+    color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+
+.mobile-dock__link.is-active {
+  color: var(--pearl);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
+}
+
+.mobile-dock__pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
 }
 
 .ui-caption {
@@ -1064,49 +1083,26 @@ textarea.field {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
-.mobile-experience #outbound .outbound-mobile-featured {
+.mobile-experience #outbound .outbound-mobile-cards {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.mobile-experience #outbound .outbound-mobile-featured-card {
+.mobile-experience #outbound .outbound-mobile-card {
   display: block;
   width: 100%;
+  min-width: 0;
 }
 
-.mobile-experience #outbound .outbound-mobile-stack {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid rgba(232, 234, 238, 0.18);
-  border-bottom: 1px solid rgba(232, 234, 238, 0.18);
-}
-
-.mobile-experience #outbound .outbound-mobile-row {
-  padding: 0.75rem 0.1rem;
-  border-bottom: 1px solid rgba(232, 234, 238, 0.1);
-}
-
-.mobile-experience #outbound .outbound-mobile-row:last-child {
-  border-bottom: 0;
-}
-
-.mobile-experience #outbound .outbound-mobile-row-title {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 500;
+.mobile-experience #outbound .outbound-mobile-card .process-outbound-cell-title {
+  font-size: 1.05rem;
   line-height: 1.3;
-  color: var(--pearl);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
 
-.mobile-experience #outbound .outbound-mobile-row-copy {
-  margin: 0.28rem 0 0;
-  font-size: 0.8rem;
-  line-height: 1.45;
-  color: rgba(154, 163, 178, 0.95);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+.mobile-experience #outbound .outbound-mobile-card .process-outbound-cell-copy {
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .mobile-experience #outbound .outbound-mobile-events {
@@ -1159,6 +1155,109 @@ textarea.field {
   min-height: 44px;
   border-radius: 0.5rem;
   font-size: 0.875rem;
+}
+
+.mobile-experience #outbound .outbound-mobile-tariffs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* Outbound tariffs — same glass language, equal-height flex cards */
+#outbound .outbound-tariff-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+#outbound .outbound-tariff-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--iris) 75%, var(--pearl));
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+#outbound .outbound-tariff-price {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.55rem;
+}
+
+#outbound .outbound-tariff-price-value {
+  font-size: clamp(1.65rem, 3.5vw, 2.05rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--iris) 55%, var(--pearl));
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+}
+
+#outbound .outbound-tariff-price-unit {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: rgba(232, 234, 238, 0.88);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+#outbound .outbound-tariff-accent {
+  margin: 0;
+  font-size: clamp(1.55rem, 3.2vw, 1.95rem);
+  line-height: 1.2;
+  color: #e8eaee;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
+}
+
+#outbound .outbound-tariff-list {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+#outbound .outbound-tariff-list li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: rgba(232, 234, 238, 0.9);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  overflow-wrap: anywhere;
+}
+
+#outbound .outbound-tariff-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--iris) 70%, var(--pearl));
+}
+
+#outbound .outbound-tariff-note {
+  margin: auto 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: color-mix(in oklab, var(--mist) 92%, transparent);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+#outbound .outbound-tariffs-title .display-hero {
+  color: #e8eaee;
 }
 
 /* Shared Cosmic glass — same frost language as process-outbound */
@@ -1835,14 +1934,14 @@ textarea.field {
 }
 
 
-/* Mobile: shrink studio media slot — never full-screen */
+/* Mobile: studio media fills the contacts card width */
 .mobile-experience .media-frame-studio {
   aspect-ratio: 3 / 4;
-  width: min(100%, 100%, calc(52svh * 3 / 4));
-  max-width: 20rem;
+  width: 100%;
+  max-width: none;
   height: auto;
   min-height: 0;
-  margin-inline: auto;
+  margin-inline: 0;
 }
 
 .mobile-experience .booking-layout {
@@ -1901,6 +2000,10 @@ textarea.field {
   isolation: isolate;
   padding-top: env(safe-area-inset-top, 0px);
   transition: box-shadow 320ms var(--ease-out);
+}
+
+.site-header__chrome {
+  isolation: isolate;
 }
 
 .site-header__frost {
@@ -1975,25 +2078,24 @@ textarea.field {
   letter-spacing: 0.01em;
   line-height: 1;
   text-decoration: none;
-  transition:
-    color 200ms var(--ease-out),
-    background-color 200ms var(--ease-out);
+  transition: color 200ms var(--ease-out);
+}
+
+.site-header__link.is-active {
+  color: var(--pearl);
+}
+
+.site-header__pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
 }
 
 .site-header__link::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 0.35rem;
-  width: 0.9rem;
-  height: 1.5px;
-  border-radius: 9999px;
-  background: color-mix(in oklab, var(--iris) 80%, var(--pearl));
-  opacity: 0;
-  transform: translateX(-50%) scaleX(0.4);
-  transition:
-    opacity 200ms var(--ease-out),
-    transform 220ms var(--ease-out);
+  content: none;
 }
 
 .site-header__city [role="tablist"] {
@@ -2041,12 +2143,10 @@ textarea.field {
 
   .site-header__link:hover {
     color: var(--pearl);
-    background: rgba(255, 255, 255, 0.06);
   }
 
-  .site-header__link:hover::after {
-    opacity: 1;
-    transform: translateX(-50%) scaleX(1);
+  .site-header__link:not(.is-active):hover {
+    background: rgba(255, 255, 255, 0.06);
   }
 
   .site-header__brand:hover {
@@ -2569,7 +2669,7 @@ textarea.field {
 
 .aura-figure__glow {
   position: absolute;
-  inset: -8% -6% 18%;
+  inset: -10% -8% -4%;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
@@ -2637,27 +2737,119 @@ textarea.field {
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pearl) 4%, transparent);
 }
 
-.aura-why__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--hairline);
+/* Diagnostics strip — same continuous marquee language as Gallery */
+.aura-diag-marquee {
+  overflow: hidden;
+  width: 100%;
+  padding-block: 0.5rem 0.25rem;
+  touch-action: pan-y;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 5%,
+    #000 95%,
+    transparent
+  );
 }
 
-.aura-why__item {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: 0.85rem 1rem;
-  padding-block: 1.15rem;
-  border-bottom: 1px solid var(--hairline);
+.aura-diag-marquee__track {
+  display: flex;
+  width: max-content;
+  align-items: flex-end;
+  gap: 0.85rem;
+  animation: aura-diag-marquee-x 42s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
-.aura-why__num {
-  font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
+.aura-diag-marquee[data-paused="true"] .aura-diag-marquee__track {
+  animation-play-state: paused;
+}
+
+.aura-diag-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+
+.aura-diag-tile__well {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: color-mix(in oklab, var(--void) 55%, transparent);
+}
+
+.aura-diag-tile__caption {
+  padding: 0.55rem 0.7rem 0.65rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
   color: var(--mist);
-  padding-top: 0.2rem;
+  border-top: 1px solid var(--hairline);
+  background: color-mix(in oklab, var(--void) 82%, transparent);
+}
+
+.aura-diag-tile--short {
+  width: clamp(9.5rem, 28vw, 13rem);
+}
+
+.aura-diag-tile--mid {
+  width: clamp(11rem, 32vw, 15rem);
+}
+
+.aura-diag-tile--tall {
+  width: clamp(12.5rem, 36vw, 17rem);
+}
+
+@keyframes aura-diag-marquee-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .aura-diag-marquee__track {
+    gap: 0.7rem;
+    animation-duration: 36s;
+  }
+
+  .aura-diag-tile--short {
+    width: clamp(8.75rem, 48vw, 11.5rem);
+  }
+
+  .aura-diag-tile--mid {
+    width: clamp(9.75rem, 54vw, 13rem);
+  }
+
+  .aura-diag-tile--tall {
+    width: clamp(10.75rem, 60vw, 14.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura-diag-marquee__track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+  }
+
+  .aura-diag-marquee__track > [aria-hidden="true"] {
+    display: none;
+  }
+
+  .aura-diag-marquee {
+    mask-image: none;
+    overflow: visible;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

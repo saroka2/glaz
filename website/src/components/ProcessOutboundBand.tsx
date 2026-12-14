@@ -14,51 +14,24 @@ const POSTER_SRC = "/videos/process-outbound-poster.jpg";
 
 const OUTBOUND_BENEFITS = [
   {
-    title: "Редкий формат",
-    copy: "Гость видит свою радужку крупно и уносит кадр, которого ни у кого нет.",
+    title: "Уникальный результат для участников",
+    copy: "Рисунок радужки у всех разный — как отпечаток пальца. Поэтому каждый гость уезжает со своей, ни на чью не похожей работой.",
   },
   {
-    title: "Под ваш бренд",
-    copy: "Логотип, знак или хэштег — прямо на отпечатке, если нужно.",
+    title: "Подходит для разных событий",
+    copy: "Свадьба, корпоратив, день города, бренд-ивент — формат гибкий и встраивается в любую программу без сложной режиссуры.",
   },
   {
-    title: "У каждого свой",
-    copy: "Радужка уникальна, как отпечаток. Никто не уедет с «тем же» кадром.",
+    title: "Обсуждают и после мероприятия",
+    copy: "Гости показывают фото знакомым, выкладывают в соцсети и возвращаются к воспоминанию ещё долго после самого вечера.",
   },
   {
-    title: "Любой формат",
-    copy: "Свадьба, корпоратив, день рождения, бренд-ивент — встраиваемся в программу.",
+    title: "Приезжаем со всем оборудованием",
+    copy: "Камера, оптика, свет, фон, печать — всё своё. Вам не нужно ничего готовить: подключаемся к розетке и работаем.",
   },
   {
-    title: "Живёт после",
-    copy: "Показывают друзьям, постят в сети, возвращаются к снимку снова.",
-  },
-  {
-    title: "Всё своё",
-    copy: "Камера, свет, фон, печать. Нужна розетка — и работаем.",
-  },
-] as const;
-
-/** Featured duo on mobile — full copy. */
-const OUTBOUND_FEATURED = OUTBOUND_BENEFITS.slice(0, 2);
-
-/** Compact hairline rows on mobile — shortened copy. */
-const OUTBOUND_COMPACT = [
-  {
-    title: "У каждого свой",
-    copy: "Радужка уникальна, как отпечаток.",
-  },
-  {
-    title: "Любой формат",
-    copy: "Свадьба, корпоратив, бренд-ивент — встраиваемся в программу.",
-  },
-  {
-    title: "Живёт после",
-    copy: "Показывают друзьям, постят, возвращаются к снимку.",
-  },
-  {
-    title: "Всё своё",
-    copy: "Камера, свет, фон, печать. Нужна розетка.",
+    title: "Брендируем снимки под вас",
+    copy: "Добавляем ваш логотип, фирменный знак или хэштег мероприятия прямо на отпечаток. Гости уносят домой готовый имиджевый макет, а не безликий кадр.",
   },
 ] as const;
 
@@ -73,6 +46,97 @@ const EVENT_KINDS = [
   "Pop-up события",
   "Бренд-ивенты",
 ] as const;
+
+const OUTBOUND_TARIFFS = [
+  {
+    id: "basic",
+    label: "Базовый тариф",
+    price: "15 000 ₽",
+    unit: "в час",
+    items: [
+      "до 20 готовых solo-кадров в час",
+      "печать каждой работы в формате 10×15",
+      "обработка и ретушь прямо на месте",
+      "гость уносит готовый отпечаток сразу",
+      "при потоке можно поставить две мини-студии",
+    ],
+    note: "Расходники, печать и работа фотографа входят в почасовую ставку.",
+  },
+  {
+    id: "custom",
+    label: "Индивидуальный расчёт",
+    accent: "под мероприятие",
+    items: [
+      "известен точный объём гостей на съёмку",
+      "формат шире стандартного часа",
+      "нужны несколько точек одновременно",
+      "есть особые пожелания к оформлению зоны",
+    ],
+    note: "Опишите задачу в заявке или мессенджере — пришлём смету с расшифровкой.",
+  },
+] as const;
+
+type OutboundTariff = (typeof OUTBOUND_TARIFFS)[number];
+
+function OutboundTariffCard({
+  tariff,
+  className = "",
+}: {
+  tariff: OutboundTariff;
+  className?: string;
+}) {
+  return (
+    <div className={`process-outbound-glass outbound-tariff-card ${className}`.trim()}>
+      <h3 className="outbound-tariff-label">{tariff.label}</h3>
+      {"price" in tariff ? (
+        <p className="outbound-tariff-price mt-3">
+          <span className="outbound-tariff-price-value">{tariff.price}</span>
+          <span className="outbound-tariff-price-unit">{tariff.unit}</span>
+        </p>
+      ) : (
+        <p className="outbound-tariff-accent display-hero italic mt-3">{tariff.accent}</p>
+      )}
+      <ul className="outbound-tariff-list">
+        {tariff.items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <p className="outbound-tariff-note">{tariff.note}</p>
+    </div>
+  );
+}
+
+function OutboundDiscussCta({ mobile = false }: { mobile?: boolean }) {
+  return (
+    <div
+      className={
+        mobile
+          ? "process-outbound-glass outbound-mobile-cta"
+          : "process-outbound-glass outbound-tariff-cta mt-6 flex flex-col justify-between gap-6 sm:flex-row sm:items-end"
+      }
+    >
+      <div>
+        <h3 className="process-outbound-cell-title">Обсудим выезд?</h3>
+        <p className="process-outbound-cell-copy mt-3">
+          Оставьте заявку или напишите в мессенджер — подберём формат.
+        </p>
+      </div>
+      <div className={mobile ? undefined : "shrink-0"}>
+        <Button
+          href="#booking-outbound"
+          variant="ghost"
+          className={
+            mobile
+              ? "outbound-mobile-cta-btn mt-5 w-full border-white/30 bg-white/[0.04] hover:bg-white/[0.08]"
+              : "!min-h-9 !px-4 !py-2 text-[0.8125rem] border-white/30 bg-white/[0.04] hover:bg-white/[0.08]"
+          }
+        >
+          Обсудить выезд
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 function OutboundDesktop() {
   return (
@@ -117,31 +181,22 @@ function OutboundDesktop() {
       </Reveal>
 
       <Reveal>
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          <div className="process-outbound-glass">
-            <h3 className="process-outbound-cell-title">Смета</h3>
-            <p className="process-outbound-cell-copy mt-3">
-              Город, длительность, поток гостей, печать — считаем под ваше событие.
-              Готовый прайс пришлём после заявки.
+        <div className="outbound-tariffs mt-12">
+          <div className="outbound-tariffs-intro">
+            <h3 className="outbound-tariffs-title process-outbound-cell-title">
+              Сколько стоит{" "}
+              <span className="display-hero italic">выезд</span>
+            </h3>
+            <p className="process-outbound-cell-copy mt-3 max-w-xl">
+              Базовая ставка — одна мини-студия. При большом потоке масштабируем.
             </p>
           </div>
-          <div className="process-outbound-glass flex flex-col justify-between gap-6">
-            <div>
-              <h3 className="process-outbound-cell-title">Обсудим выезд?</h3>
-              <p className="process-outbound-cell-copy mt-3">
-                Оставьте заявку или напишите в мессенджер в контактах — подберём формат.
-              </p>
-            </div>
-            <div>
-              <Button
-                href="#booking-outbound"
-                variant="ghost"
-                className="!min-h-9 !px-4 !py-2 text-[0.8125rem] border-white/30 bg-white/[0.04] hover:bg-white/[0.08]"
-              >
-                Обсудить выезд
-              </Button>
-            </div>
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            {OUTBOUND_TARIFFS.map((tariff) => (
+              <OutboundTariffCard key={tariff.id} tariff={tariff} className="h-full" />
+            ))}
           </div>
+          <OutboundDiscussCta />
         </div>
       </Reveal>
     </>
@@ -152,7 +207,7 @@ function OutboundMobile() {
   return (
     <div className="outbound-mobile">
       <Reveal>
-        <div className="outbound-mobile-intro">
+        <div className="outbound-mobile-intro process-outbound-glass">
           <SectionHeading
             title="Выезд на мероприятия"
             description="Макро радужки как интерактив: гости уносят свой кадр, вы — вау-эффект."
@@ -160,27 +215,16 @@ function OutboundMobile() {
         </div>
       </Reveal>
 
-      <div className="outbound-mobile-featured">
-        {OUTBOUND_FEATURED.map((item, i) => (
+      <div className="outbound-mobile-cards">
+        {OUTBOUND_BENEFITS.map((item, i) => (
           <Reveal key={item.title} delay={i * 0.04}>
-            <div className="process-outbound-glass outbound-mobile-featured-card">
+            <div className="process-outbound-glass outbound-mobile-card">
               <h3 className="process-outbound-cell-title">{item.title}</h3>
               <p className="process-outbound-cell-copy mt-3">{item.copy}</p>
             </div>
           </Reveal>
         ))}
       </div>
-
-      <Reveal>
-        <ul className="outbound-mobile-stack">
-          {OUTBOUND_COMPACT.map((item) => (
-            <li key={item.title} className="outbound-mobile-row">
-              <h3 className="outbound-mobile-row-title">{item.title}</h3>
-              <p className="outbound-mobile-row-copy">{item.copy}</p>
-            </li>
-          ))}
-        </ul>
-      </Reveal>
 
       <Reveal>
         <div className="outbound-mobile-events">
@@ -196,19 +240,26 @@ function OutboundMobile() {
       </Reveal>
 
       <Reveal>
-        <div className="process-outbound-glass outbound-mobile-cta">
-          <h3 className="process-outbound-cell-title">Смета под событие</h3>
-          <p className="process-outbound-cell-copy mt-3">
-            Город, длительность, поток, печать — посчитаем после заявки.
+        <div className="outbound-mobile-tariffs">
+          <h3 className="outbound-mobile-events-label">
+            Сколько стоит{" "}
+            <span className="display-hero italic">выезд</span>
+          </h3>
+          <p className="process-outbound-cell-copy mb-3">
+            Базовая ставка — одна мини-студия. При большом потоке масштабируем.
           </p>
-          <Button
-            href="#booking-outbound"
-            variant="ghost"
-            className="outbound-mobile-cta-btn mt-5 w-full border-white/30 bg-white/[0.04] hover:bg-white/[0.08]"
-          >
-            Обсудить выезд
-          </Button>
+          {OUTBOUND_TARIFFS.map((tariff) => (
+            <OutboundTariffCard
+              key={tariff.id}
+              tariff={tariff}
+              className="outbound-mobile-card"
+            />
+          ))}
         </div>
+      </Reveal>
+
+      <Reveal>
+        <OutboundDiscussCta mobile />
       </Reveal>
     </div>
   );
@@ -216,8 +267,7 @@ function OutboundMobile() {
 
 /**
  * One full-bleed muted video spanning process + outbound.
- * Video soft via media frost; copy in liquid-glass plaques (desktop)
- * or featured + compact hierarchy (mobile).
+ * Video soft via media frost; copy in liquid-glass plaques (desktop + mobile).
  */
 export function ProcessOutboundBand({
   steps,

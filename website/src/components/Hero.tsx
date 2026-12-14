@@ -8,7 +8,9 @@ import { HeroStars } from "@/components/HeroStars";
 import {
   playAmbientWhenReady,
   prepareAmbientVideo,
+  whenVideoCanPlay,
 } from "@/lib/autoplay-video";
+import { signalHeroMediaReady } from "@/lib/boot-ready";
 import type { HomepageContent } from "@/lib/types";
 
 const HERO_VIDEOS = [
@@ -72,6 +74,32 @@ export function Hero({
     return () => mq.removeEventListener("change", apply);
   }, []);
 
+  // Critical-path signal for SiteIntro boot gate (poster / first clip).
+  useEffect(() => {
+    let cancelled = false;
+
+    const run = async () => {
+      if (reducedMotion) {
+        signalHeroMediaReady();
+        return;
+      }
+      const a = videoARef.current;
+      if (!a) {
+        signalHeroMediaReady();
+        return;
+      }
+      prepareAmbientVideo(a);
+      a.dataset.src = HERO_VIDEOS[0];
+      await whenVideoCanPlay(a, 4000);
+      if (!cancelled) signalHeroMediaReady();
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [reducedMotion, content.hero_image]);
+
   useEffect(() => {
     if (reducedMotion) return;
 
@@ -92,6 +120,8 @@ export function Hero({
     swappingRef.current = false;
 
     // JSX already sets video A src — only stamp dataset to avoid a second load().
+    prepareAmbientVideo(a);
+    prepareAmbientVideo(b);
     a.dataset.src = HERO_VIDEOS[0];
     applyClipRate(a, 0);
     applyClipRate(b, 1);
@@ -365,7 +395,7 @@ export function Hero({
           {/* Still underlay until motion starts (and always for reduced-motion). */}
           <Image
             src={content.hero_image}
-            alt="Макрофотография радужки глаза — работа студии Твой взгляд"
+            alt="В каждом взгляде — своя галактика"
             fill
             priority
             sizes="100vw"
@@ -425,10 +455,10 @@ export function Hero({
         <div className={`relative ${isMobile ? "max-w-none" : "max-w-3xl"}`}>
           <h1
             data-hero="title"
-            className={`display text-balance text-pearl opacity-0 [text-shadow:0_2px_28px_rgba(0,0,0,0.85),0_0_48px_rgba(0,0,0,0.45)] ${
+            className={`display-hero text-balance text-pearl opacity-0 [text-shadow:0_2px_28px_rgba(0,0,0,0.85),0_0_48px_rgba(0,0,0,0.45)] ${
               isMobile
-                ? "text-[clamp(2.15rem,9vw,2.85rem)] leading-[1.18] pb-[0.06em]"
-                : "text-[clamp(2.6rem,7vw,5.6rem)] leading-[1.12] pb-[0.08em]"
+                ? "text-[clamp(2.1rem,8.5vw,2.85rem)] pb-[0.05em]"
+                : "text-[clamp(2.55rem,5.8vw,4.65rem)] pb-[0.05em]"
             }`}
           >
             {content.hero_title.split("\n").map((line, i) => (

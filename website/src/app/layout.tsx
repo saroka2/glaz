@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Lobster, Manrope, Marck_Script, Pacifico } from "next/font/google";
+import {
+  Lobster,
+  Manrope,
+  Marck_Script,
+  Pacifico,
+  Playfair_Display,
+} from "next/font/google";
 import { AppToaster } from "@/components/AppToaster";
 import "./globals.css";
 
@@ -33,6 +39,14 @@ const sans = Manrope({
   variable: "--font-sans",
   subsets: ["latin", "cyrillic"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+/** Hero headline — high-contrast editorial serif */
+const playfair = Playfair_Display({
+  variable: "--font-hero",
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -76,7 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="ru"
       data-intro="pending"
-      className={`${pacifico.variable} ${lobster.variable} ${marck.variable} ${sans.variable} h-full`}
+      className={`${pacifico.variable} ${lobster.variable} ${marck.variable} ${sans.variable} ${playfair.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

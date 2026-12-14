@@ -2,7 +2,6 @@
 
 import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { toast } from "sonner";
 import type { City } from "@/lib/types";
 
 function phoneDigits(phone: string) {
@@ -27,19 +26,6 @@ export function BookingContacts({ city }: { city: City }) {
   const reduceMotion = useReducedMotion();
   const panelId = useId();
   const links = messengerLinks(city);
-
-  async function copyMaxPhone() {
-    try {
-      await navigator.clipboard.writeText(city.phone);
-      toast.message("Номер скопирован", {
-        description: `Max · ${city.city_name}: Контакты → Найти по номеру`,
-      });
-    } catch {
-      toast.message(city.phone, {
-        description: "Скопируйте номер и найдите в Max",
-      });
-    }
-  }
 
   return (
     <div className="booking-contacts mt-8">
@@ -111,21 +97,13 @@ export function BookingContacts({ city }: { city: City }) {
               {links.max ? (
                 <a
                   href={links.max}
-                  target="_blank"
-                  rel="noreferrer"
+                  // Same-tab: Max Universal Links / app handoff break with noreferrer + blank.
+                  rel="noopener"
                   className="pressable focus-ring inline-flex min-h-11 items-center rounded-sm border border-[var(--hairline)] px-4 text-sm text-pearl"
                 >
                   Написать в Max
                 </a>
-              ) : (
-                <button
-                  type="button"
-                  className="pressable focus-ring inline-flex min-h-11 items-center rounded-sm border border-[var(--hairline)] px-4 text-left text-sm text-pearl"
-                  onClick={copyMaxPhone}
-                >
-                  Max — скопировать номер
-                </button>
-              )}
+              ) : null}
             </div>
           </motion.div>
         ) : null}

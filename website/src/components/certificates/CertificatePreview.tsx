@@ -66,22 +66,30 @@ export function CertificatePreview({
           viewBox={`0 0 ${design.width} ${design.height}`}
           aria-hidden="true"
         >
-          {runs.map((run) => (
-            <text
-              key={run.key}
-              x={run.x}
-              y={run.y}
-              fontSize={run.fontSize}
-              fill={run.color}
-              textAnchor={run.anchor}
-              style={{
-                fontFamily: CERTIFICATE_CSS_FONT[run.font],
-                fontWeight: CERTIFICATE_FONT_WEIGHT[run.font],
-              }}
-            >
-              {run.text}
-            </text>
-          ))}
+          {runs.map((run) => {
+            const isNominal = run.key === "nominal";
+            return (
+              <text
+                key={run.key}
+                x={run.x}
+                y={run.y}
+                fontSize={run.fontSize}
+                fill={run.color}
+                textAnchor={run.anchor}
+                dominantBaseline="alphabetic"
+                style={{
+                  fontFamily: isNominal
+                    ? "var(--font-hero), Georgia, serif"
+                    : CERTIFICATE_CSS_FONT[run.font],
+                  fontWeight: isNominal ? 500 : CERTIFICATE_FONT_WEIGHT[run.font],
+                  fontVariantNumeric: isNominal ? "tabular-nums" : undefined,
+                  letterSpacing: isNominal ? "0.02em" : undefined,
+                }}
+              >
+                {run.text}
+              </text>
+            );
+          })}
           {debug ? (
             <>
               <DebugBox box={design.nominal} />

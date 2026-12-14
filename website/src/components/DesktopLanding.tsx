@@ -28,8 +28,8 @@ export function DesktopLanding({ content }: { content: SiteContent }) {
         <Hero content={content.homepage} variant="desktop" />
         <Gallery items={content.gallery} variant="desktop" />
         <Services services={content.services} products={content.products} />
-        <AuraSection />
         <PrintFormats />
+        <AuraSection />
         <Certificates config={content.certificates} />
         <Contacts />
         <FinalCta content={content.homepage} />

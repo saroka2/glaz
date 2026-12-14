@@ -8,7 +8,7 @@ import { filterByCity, formatPrice } from "@/lib/format";
 import type { ProductItem, ServiceItem } from "@/lib/types";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SectionAtmosphere } from "@/components/SectionAtmosphere";
-import { Reveal } from "@/components/Reveal";
+import { Reveal, syncVisibleReveals } from "@/components/Reveal";
 import { Button } from "@/components/ui/Button";
 
 const PRODUCT_GROUPS: {
@@ -88,35 +88,32 @@ function servicePriceLabel(item: ServiceItem) {
   return base;
 }
 
-function ServiceRow({ item }: { item: ServiceItem }) {
+function ServiceCard({ item }: { item: ServiceItem }) {
   const priceLabel = servicePriceLabel(item);
   return (
-    <article className="group grid gap-5 py-6 sm:grid-cols-[140px_1fr_auto] sm:items-center">
-      <div className="relative aspect-square overflow-hidden bg-graphite">
+    <article className="group flex min-w-0 flex-col">
+      <div className="relative mb-3 aspect-square overflow-hidden bg-graphite">
         <Image
           src={item.image_url}
           alt=""
           fill
           className="object-cover object-center hover-zoom"
-          sizes="140px"
+          sizes="(max-width:768px) 45vw, 220px"
         />
       </div>
-      <div className="min-w-0">
-        <h3 className="text-lg text-pearl text-balance break-words">
-          {item.name}
-        </h3>
-        <p className="mt-2 text-sm leading-relaxed text-pearl/80 text-pretty">
-          {item.description}
-        </p>
-        <p className="mt-3 text-sm text-silver tabular-nums sm:hidden">
-          {priceLabel}
-        </p>
-      </div>
-      <div className="flex flex-col items-stretch gap-3 sm:items-end">
-        <p className="hidden text-sm text-silver tabular-nums sm:block">
-          {priceLabel}
-        </p>
-        <Button href="#booking" variant="solid" className="!px-4 !py-2.5">
+      <h3 className="min-w-0 break-words text-[0.9rem] leading-snug text-pearl text-balance sm:text-base">
+        {item.name}
+      </h3>
+      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-pearl/80 sm:text-sm">
+        {item.description}
+      </p>
+      <p className="mt-2 text-sm text-silver tabular-nums">{priceLabel}</p>
+      <div className="mt-auto pt-3">
+        <Button
+          href="#booking"
+          variant="solid"
+          className="w-full !px-3 !py-2 text-xs sm:!px-4 sm:!py-2.5 sm:text-sm"
+        >
           Записаться
         </Button>
       </div>
@@ -127,24 +124,26 @@ function ServiceRow({ item }: { item: ServiceItem }) {
 function ProductCard({ item }: { item: ProductItem }) {
   return (
     <article className="group flex min-w-0 flex-col">
-      <div className="relative mb-4 aspect-square overflow-hidden bg-graphite">
+      <div className="relative mb-3 aspect-square overflow-hidden bg-graphite sm:mb-4">
         <Image
           src={item.image_url}
           alt=""
           fill
           className="object-cover object-center hover-zoom"
-          sizes="(max-width:768px) 100vw, 33vw"
+          sizes="(max-width:768px) 45vw, 33vw"
           loading="lazy"
         />
       </div>
-      <div className="flex flex-1 flex-col px-1 py-1">
-        <div className="flex items-start justify-between gap-3">
-          <h4 className="min-w-0 break-words text-pearl">{item.name}</h4>
+      <div className="flex flex-1 flex-col px-0.5 py-1 sm:px-1">
+        <div className="flex items-start justify-between gap-2 sm:gap-3">
+          <h4 className="min-w-0 break-words text-[0.9rem] leading-snug text-pearl sm:text-base">
+            {item.name}
+          </h4>
           <span className="shrink-0 text-sm text-silver tabular-nums">
             {formatPrice(item.price)}
           </span>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-pearl/80">
+        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-pearl/80 sm:mt-2 sm:text-sm">
           {item.description}
         </p>
         {item.dimensions ? (
@@ -198,23 +197,80 @@ export function Services({
   const auraPanelId = `${ids}-aura`;
   const reduceMotion = useReducedMotion();
 
-  // Deep-link from Aura section: #services-aura opens the aura price accordion.
+  // Accordion open/close changes page height — keep ScrollTrigger (Reveal) in sync.
   useEffect(() => {
-    const openAuraFromHash = () => {
-      if (window.location.hash !== "#services-aura") return;
+    const id = window.setTimeout(() => {
+      syncVisibleReveals();
+      window.dispatchEvent(new Event("reveal:sync"));
+    }, 260);
+    return () => window.clearTimeout(id);
+  }, [shootOpen, auraOpen, openGroups]);
+
+  // Deep-link from Aura: open «Фото ауры» accordion, then scroll (after expand).
+  useEffect(() => {
+    let scrollTimer = 0;
+    let syncTimer = 0;
+
+    const afterScrollSync = () => {
+      window.clearTimeout(syncTimer);
+      syncVisibleReveals();
+      window.dispatchEvent(new Event("reveal:sync"));
+      // Accordion height + smooth scroll settle — second pass
+      syncTimer = window.setTimeout(() => {
+        syncVisibleReveals();
+        window.dispatchEvent(new Event("reveal:sync"));
+      }, 120);
+    };
+
+    const openAuraPrices = () => {
       setAuraOpen(true);
       setShootOpen(false);
-      // Let accordion expand, then scroll to the stable anchor.
-      window.requestAnimationFrame(() => {
-        document.getElementById("services-aura")?.scrollIntoView({
+      window.clearTimeout(scrollTimer);
+      // Recalc ST after accordion layout change
+      requestAnimationFrame(() => {
+        syncVisibleReveals();
+      });
+      scrollTimer = window.setTimeout(() => {
+        const target = document.getElementById("services-aura");
+        if (!target) return;
+
+        const onScrollEnd = () => {
+          window.removeEventListener("scrollend", onScrollEnd);
+          afterScrollSync();
+        };
+        window.addEventListener("scrollend", onScrollEnd, { once: true });
+
+        target.scrollIntoView({
           behavior: reduceMotion ? "auto" : "smooth",
           block: "start",
         });
-      });
+
+        // Fallback when scrollend is missing / already at position
+        window.clearTimeout(syncTimer);
+        syncTimer = window.setTimeout(
+          () => {
+            window.removeEventListener("scrollend", onScrollEnd);
+            afterScrollSync();
+          },
+          reduceMotion ? 80 : 700,
+        );
+      }, reduceMotion ? 40 : 280);
     };
-    openAuraFromHash();
-    window.addEventListener("hashchange", openAuraFromHash);
-    return () => window.removeEventListener("hashchange", openAuraFromHash);
+
+    const onHash = () => {
+      if (window.location.hash === "#services-aura") openAuraPrices();
+    };
+    const onOpenEvent = () => openAuraPrices();
+
+    onHash();
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("services:open-aura", onOpenEvent);
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(syncTimer);
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("services:open-aura", onOpenEvent);
+    };
   }, [reduceMotion]);
 
   const groupedProducts = useMemo(() => {
@@ -283,9 +339,9 @@ export function Services({
               >
                 <div className="services-accordion__clip">
                   <div className="services-accordion__body">
-                    <div className="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-6 border-b border-[var(--hairline)] pb-6 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-3">
                       {shootServices.map((item) => (
-                        <ServiceRow key={item.id} item={item} />
+                        <ServiceCard key={item.id} item={item} />
                       ))}
                     </div>
                   </div>
@@ -315,9 +371,9 @@ export function Services({
                 >
                   <div className="services-accordion__clip">
                     <div className="services-accordion__body">
-                      <div className="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-6 border-b border-[var(--hairline)] pb-6 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-3">
                         {auraServices.map((item) => (
-                          <ServiceRow key={item.id} item={item} />
+                          <ServiceCard key={item.id} item={item} />
                         ))}
                       </div>
                     </div>
@@ -351,7 +407,7 @@ export function Services({
                   >
                     <div className="services-accordion__clip">
                       <div className="services-accordion__body pb-2 pt-2">
-                        <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-3">
                           {group.items.map((item) => (
                             <ProductCard key={item.id} item={item} />
                           ))}

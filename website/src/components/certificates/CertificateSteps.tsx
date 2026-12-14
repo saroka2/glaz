@@ -171,14 +171,15 @@ export function MessageStep({
   config,
   idPrefix,
   overflow,
-}: StepProps & { overflow: boolean }) {
+  compactCopy = false,
+}: StepProps & { overflow: boolean; compactCopy?: boolean }) {
   const left = config.messageMaxLength - form.message.length;
   return (
     <div className="grid gap-5">
       <Field
         id={`${idPrefix}-recipientName`}
         label="Как обратиться к получателю"
-        hint="Необязательно"
+        hint={compactCopy ? "Печатается в строке «Для»" : "Необязательно"}
         error={errors.recipientName}
       >
         <input
@@ -216,7 +217,9 @@ export function MessageStep({
           ? "Текст не помещается на сертификат — сократите его."
           : left <= 20
             ? `Осталось ${left} символов.`
-            : "Можно оставить пустым — тогда строки на сертификате останутся для подписи от руки. Эмодзи не печатаются."}
+            : compactCopy
+              ? "Короткая фраза — одна‑две строки на макете ауры. Эмодзи не печатаются."
+              : "Можно оставить пустым — тогда строки на сертификате останутся для подписи от руки. Эмодзи не печатаются."}
       </p>
     </div>
   );

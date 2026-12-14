@@ -32,8 +32,8 @@ export function MobileLanding({ content }: { content: SiteContent }) {
         <Hero content={content.homepage} variant="mobile" />
         <Gallery items={content.gallery} variant="mobile" />
         <Services services={content.services} products={content.products} />
-        <AuraSection />
         <PrintFormats />
+        <AuraSection />
         <Certificates config={content.certificates} />
         <Contacts />
         <FinalCta content={content.homepage} />

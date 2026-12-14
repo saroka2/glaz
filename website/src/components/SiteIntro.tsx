@@ -2,10 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { waitForBootReady } from "@/lib/boot-ready";
 
-const RATE_MIN = 0.85;
-const RATE_MAX = 1.25;
+const RATE_MIN = 0.9;
+const RATE_MAX = 1.15;
+/** Timeline time when brand is fully in — hold here until boot ready. */
+const HOLD_AT = 2.4;
+/** Wall-clock minimum ritual before accelerate-out (fast cache). */
+const MIN_RITUAL_MS = 1400;
 const HARD_FAILSAFE_MS = 9000;
+const ACCEL_SCALE = 3.2;
+const ACCEL_RAMP_S = 0.28;
 
 type SiteIntroProps = {
   onComplete?: () => void;
@@ -45,8 +52,8 @@ function paintStars(canvas: HTMLCanvasElement) {
 }
 
 /**
- * Code-built opening ritual — Optical Void / Cosmic Luxury.
- * Every visit. No video. Random timeline speed. Reduced-motion: static fade.
+ * Opening ritual tied to critical boot assets.
+ * Hold on brand while loading → accelerate-out when ready → site-intro-done.
  */
 export function SiteIntro({ onComplete }: SiteIntroProps) {
   const [active, setActive] = useState(true);
@@ -76,9 +83,19 @@ export function SiteIntro({ onComplete }: SiteIntroProps) {
       window.addEventListener("resize", onResize);
     }
 
+    const startedAt = performance.now();
+    let bootReady = false;
+    let holding = false;
+    let releaseTimer = 0;
+    let breatheTween: gsap.core.Tween | null = null;
+    let accelTween: gsap.core.Tween | null = null;
+    let cancelled = false;
+
     const finish = () => {
       if (finishedRef.current) return;
       finishedRef.current = true;
+      breatheTween?.kill();
+      accelTween?.kill();
       document.body.style.overflow = "";
       document.documentElement.dataset.intro = "done";
       window.dispatchEvent(new CustomEvent("site-intro-done"));
@@ -88,19 +105,40 @@ export function SiteIntro({ onComplete }: SiteIntroProps) {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Reduced motion: static composition + short opacity fade — no zoom/parallax.
+    // Reduced motion: wait for ready (short cap), then static opacity fade.
     if (reduced) {
       gsap.set([stars, nebula, iris, chrome], { opacity: 1, scale: 1, rotation: 0 });
       gsap.set(brand, { opacity: 0, scale: 0.97 });
+
       const tl = gsap.timeline({
         defaults: { ease: "power3.out" },
+        paused: true,
         onComplete: finish,
       });
-      tl.to(brand, { opacity: 1, scale: 1, duration: 0.45 }, 0.12)
-        .to([iris, chrome], { opacity: 0, duration: 0.25 }, 0.2)
-        .to([brand, nebula, stars], { opacity: 0, duration: 0.35 }, 0.9)
-        .to(veil, { opacity: 0, duration: 0.4 }, 1.0);
+      tl.to(brand, { opacity: 1, scale: 1, duration: 0.4 }, 0)
+        .to([iris, chrome], { opacity: 0, duration: 0.22 }, 0.08)
+        .to([brand, nebula, stars], { opacity: 0, duration: 0.32 }, 0.55)
+        .to(veil, { opacity: 0, duration: 0.36 }, 0.62);
+
+      const playExit = () => {
+        if (cancelled || finishedRef.current) return;
+        tl.play(0);
+      };
+
+      const failsafe = window.setTimeout(() => {
+        if (!finishedRef.current) playExit();
+      }, Math.min(HARD_FAILSAFE_MS, 1200));
+
+      waitForBootReady().then(() => {
+        if (cancelled || finishedRef.current) return;
+        window.clearTimeout(failsafe);
+        const wait = Math.max(0, 400 - (performance.now() - startedAt));
+        window.setTimeout(playExit, wait);
+      });
+
       return () => {
+        cancelled = true;
+        window.clearTimeout(failsafe);
         tl.kill();
         document.body.style.overflow = "";
         if (onResize) window.removeEventListener("resize", onResize);
@@ -120,7 +158,55 @@ export function SiteIntro({ onComplete }: SiteIntroProps) {
     });
     tl.timeScale(speed);
 
-    // Lead iris bloom → brand lockup replaces iris (one entrance, no double-eye).
+    const startBreathe = () => {
+      if (!brand || breatheTween) return;
+      breatheTween = gsap.to(brand, {
+        scale: 1.018,
+        duration: 1.35,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+      });
+    };
+
+    const stopBreathe = () => {
+      breatheTween?.kill();
+      breatheTween = null;
+      if (brand) gsap.set(brand, { scale: 1 });
+    };
+
+    const accelerateOut = () => {
+      if (finishedRef.current || cancelled) return;
+      stopBreathe();
+      holding = false;
+      accelTween?.kill();
+      if (tl.paused()) tl.play();
+      accelTween = gsap.to(tl, {
+        timeScale: ACCEL_SCALE,
+        duration: ACCEL_RAMP_S,
+        ease: "power2.in",
+        overwrite: true,
+      });
+    };
+
+    const releaseHold = () => {
+      if (finishedRef.current || cancelled) return;
+      if (holding || tl.time() >= HOLD_AT - 0.02) {
+        holding = false;
+        accelerateOut();
+      }
+    };
+
+    const onBootReady = () => {
+      if (bootReady || cancelled) return;
+      bootReady = true;
+      const elapsed = performance.now() - startedAt;
+      const waitMore = Math.max(0, MIN_RITUAL_MS - elapsed);
+      window.clearTimeout(releaseTimer);
+      releaseTimer = window.setTimeout(releaseHold, waitMore);
+    };
+
+    // Lead iris bloom → brand lockup (entrance).
     tl.to(stars, { opacity: 1, duration: 0.9 }, 0)
       .to(
         nebula,
@@ -132,19 +218,47 @@ export function SiteIntro({ onComplete }: SiteIntroProps) {
       .to(chrome, { opacity: 1, scale: 1, duration: 0.9 }, 0.42)
       .to([iris, chrome], { opacity: 0, scale: 0.97, duration: 0.45 }, 1.55)
       .to(brand, { opacity: 1, scale: 1, duration: 0.75 }, 1.65)
-      .to(brand, { opacity: 0, scale: 1.02, duration: 0.4, ease: "power2.in" }, 3.15)
-      .to([nebula, stars], { opacity: 0, duration: 0.5 }, 3.2)
-      .to(veil, { opacity: 0, duration: 0.55 }, 3.25);
+      .addLabel("hold", HOLD_AT)
+      .call(() => {
+        if (finishedRef.current || cancelled) return;
+        if (bootReady) {
+          // Ready during entrance — accelerate the exit immediately.
+          accelerateOut();
+          return;
+        }
+        // Hold on brand until boot ready — breathe, don't crawl into exit.
+        holding = true;
+        tl.pause();
+        startBreathe();
+      }, undefined, "hold")
+      // Exit — asymmetric: brand leaves first, veil follows.
+      .to(brand, { opacity: 0, scale: 1.02, duration: 0.4, ease: "power2.in" }, HOLD_AT + 0.04)
+      .to([nebula, stars], { opacity: 0, duration: 0.5 }, HOLD_AT + 0.08)
+      .to(veil, { opacity: 0, duration: 0.55 }, HOLD_AT + 0.12);
+
+    waitForBootReady().then(() => {
+      if (!cancelled) onBootReady();
+    });
 
     const failsafe = window.setTimeout(() => {
-      if (!finishedRef.current) {
-        tl.progress(1);
-        finish();
+      if (finishedRef.current || cancelled) return;
+      bootReady = true;
+      stopBreathe();
+      accelTween?.kill();
+      tl.timeScale(ACCEL_SCALE);
+      if (tl.paused()) tl.play();
+      // If still early, jump to exit tail.
+      if (tl.time() < HOLD_AT) {
+        tl.time(HOLD_AT);
       }
     }, HARD_FAILSAFE_MS);
 
     return () => {
+      cancelled = true;
       window.clearTimeout(failsafe);
+      window.clearTimeout(releaseTimer);
+      stopBreathe();
+      accelTween?.kill();
       tl.kill();
       document.body.style.overflow = "";
       if (onResize) window.removeEventListener("resize", onResize);

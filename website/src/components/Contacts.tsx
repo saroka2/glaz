@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { toast } from "sonner";
 import { useCity } from "@/context/CityContext";
 import { CitySwitcher } from "@/components/CitySwitcher";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -39,19 +38,6 @@ export function Contacts() {
     const binding = bindAmbientAutoplay(el);
     return () => binding.dispose();
   }, [showVideo, city.studio_video]);
-
-  async function copyMaxPhone() {
-    try {
-      await navigator.clipboard.writeText(city.phone);
-      toast.message("Номер скопирован", {
-        description: `Max · ${city.city_name}: Контакты → Найти по номеру`,
-      });
-    } catch {
-      toast.message(city.phone, {
-        description: "Скопируйте номер и найдите в Max",
-      });
-    }
-  }
 
   return (
     <section
@@ -169,21 +155,13 @@ export function Contacts() {
                 {max ? (
                   <a
                     href={max}
-                    target="_blank"
-                    rel="noreferrer"
+                    // Same-tab: Max Universal Links / app handoff break with noreferrer + blank.
+                    rel="noopener"
                     className="btn-ghost rounded-full px-5 py-3 text-sm focus-ring"
                   >
                     Max
                   </a>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn-ghost rounded-full px-5 py-3 text-sm focus-ring"
-                    onClick={copyMaxPhone}
-                  >
-                    Max — скопировать номер
-                  </button>
-                )}
+                ) : null}
                 {city.map_url ? (
                   <a
                     href={city.map_url}

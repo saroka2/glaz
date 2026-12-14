@@ -7,6 +7,13 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/Button";
 
+function diagTileClass(index: number) {
+  const rhythm = index % 3;
+  if (rhythm === 0) return "aura-diag-tile--tall";
+  if (rhythm === 1) return "aura-diag-tile--mid";
+  return "aura-diag-tile--short";
+}
+
 const BLOCKS = [
   {
     title: "Что это",
@@ -19,29 +26,6 @@ const BLOCKS = [
   {
     title: "Что получите",
     text: "Портрет с ореолом, биоданные на графиках. По желанию — письменный разбор или комментарий специалиста. Тарифы — в блоке цен.",
-  },
-] as const;
-
-const WHY_POINTS = [
-  {
-    title: "Понять себя",
-    text: "Особенности личности, темперамент и текущее внутреннее состояние.",
-  },
-  {
-    title: "Эмоциональный фон",
-    text: "Связь настроения с общим самочувствием.",
-  },
-  {
-    title: "Влияние среды",
-    text: "Как окружение сказывается на физическом, эмоциональном и энергетическом состоянии.",
-  },
-  {
-    title: "Отслеживать изменения",
-    text: "После практик, йоги и других расслабляющих процедур.",
-  },
-  {
-    title: "Осознанность",
-    text: "Лучше замечать эмоции и мягче ими управлять.",
   },
 ] as const;
 
@@ -75,6 +59,65 @@ const CENTERS = [
   { id: "muladhara", name: "Муладхара", hint: "корень", tone: "#c45a5a" },
 ] as const;
 
+function AuraDiagnosticsCarousel() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <div
+      className="aura-diag-marquee"
+      role="region"
+      aria-label="Примеры диагностики ауры"
+      data-paused={reduceMotion ? "true" : undefined}
+      onMouseEnter={(e) => e.currentTarget.setAttribute("data-paused", "true")}
+      onMouseLeave={(e) => {
+        if (!reduceMotion) e.currentTarget.removeAttribute("data-paused");
+      }}
+      onPointerDown={(e) => {
+        if (e.pointerType === "touch") {
+          e.currentTarget.setAttribute("data-paused", "true");
+        }
+      }}
+      onPointerUp={(e) => {
+        if (e.pointerType === "touch" && !reduceMotion) {
+          e.currentTarget.removeAttribute("data-paused");
+        }
+      }}
+      onPointerCancel={(e) => {
+        if (e.pointerType === "touch" && !reduceMotion) {
+          e.currentTarget.removeAttribute("data-paused");
+        }
+      }}
+    >
+      <div className="aura-diag-marquee__track">
+        {[0, 1].flatMap((copy) =>
+          DIAGNOSTICS.map((item, index) => (
+            <figure
+              key={`${copy}-${item.src}`}
+              className={`aura-diag-tile aura-diag__frame ${diagTileClass(index)}`}
+              aria-hidden={copy === 1 ? true : undefined}
+            >
+              <div className="aura-diag-tile__well relative overflow-hidden">
+                <Image
+                  src={item.src}
+                  alt={copy === 0 ? item.alt : ""}
+                  fill
+                  className="object-contain object-center p-2 sm:p-2.5"
+                  sizes="(max-width:768px) 55vw, 18rem"
+                  loading="lazy"
+                  draggable={false}
+                />
+              </div>
+              <figcaption className="aura-diag-tile__caption">
+                {item.caption}
+              </figcaption>
+            </figure>
+          )),
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function AuraSection() {
   const reduceMotion = useReducedMotion();
 
@@ -104,18 +147,28 @@ export function AuraSection() {
 
       <div className="container-page relative z-[1]">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14">
-          <Reveal>
+          <Reveal className="min-w-0">
             <SectionHeading
               title="Диагностика ауры"
               description="Увидеть своё поле в цвете — спокойный снимок состояния, без лишней мистики."
               face="pacifico"
             />
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button href="#services-aura" variant="solid">
+            <div className="aura-actions mt-8 flex flex-wrap items-center gap-2 sm:gap-3 [&_.pressable]:whitespace-nowrap [&_.pressable]:!px-3.5 [&_.pressable]:!py-2.5 lg:[&_.pressable]:!px-4">
+              <Button
+                href="#services-aura"
+                variant="solid"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (window.location.hash !== "#services-aura") {
+                    window.history.pushState(null, "", "#services-aura");
+                  }
+                  window.dispatchEvent(new Event("services:open-aura"));
+                }}
+              >
                 Смотреть цены
               </Button>
               <Button href="#aura-why" variant="ghost">
-                Зачем это
+                Самоосознание
               </Button>
               <Button href="#aura-diagnostics" variant="ghost">
                 Как выглядит диагностика
@@ -130,26 +183,28 @@ export function AuraSection() {
           </Reveal>
 
           <Reveal delay={0.06} className="min-w-0">
-            <div className="aura-figure relative mx-auto w-full max-w-lg lg:ml-auto lg:mr-0">
-              <div className="aura-figure__glow" aria-hidden="true" />
-              <div className="aura-figure__frame relative aspect-square overflow-hidden bg-void/40">
-                <Image
-                  src="/images/products/aura-chakras.webp"
-                  alt="Схема ауры: семь энергетических центров с обозначениями вдоль силуэта"
-                  fill
-                  className="aura-figure__img object-contain object-center p-2 sm:p-3"
-                  sizes="(max-width:1024px) 100vw, 32rem"
-                  priority={false}
-                />
-                <div className="aura-figure__sheen" aria-hidden="true" />
+            <div className="aura-figure relative mx-auto grid w-full max-w-xl grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)] items-center gap-3 sm:gap-5 lg:ml-auto lg:mr-0 lg:max-w-none">
+              <div className="relative min-w-0">
+                <div className="aura-figure__glow" aria-hidden="true" />
+                <div className="aura-figure__frame relative aspect-square overflow-hidden bg-void/40">
+                  <Image
+                    src="/images/products/aura-chakras.webp"
+                    alt="Схема ауры: семь энергетических центров с обозначениями вдоль силуэта"
+                    fill
+                    className="aura-figure__img object-contain object-center p-1.5 sm:p-2.5"
+                    sizes="(max-width:1024px) 55vw, 28rem"
+                    priority={false}
+                  />
+                  <div className="aura-figure__sheen" aria-hidden="true" />
+                </div>
               </div>
 
-              <ul className="aura-legend mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+              <ul className="aura-legend grid min-w-0 grid-cols-1 gap-y-2.5 sm:gap-y-3">
                 {CENTERS.map((c, i) => (
                   <li
                     key={c.id}
                     className="aura-legend__item flex min-w-0 items-center gap-2"
-                    style={{ ["--aura-delay" as string]: `${80 + i * 70}ms` }}
+                    style={{ ["--aura-delay" as string]: `${80 + i * 55}ms` }}
                   >
                     <span
                       className="aura-legend__dot shrink-0"
@@ -157,10 +212,10 @@ export function AuraSection() {
                       aria-hidden="true"
                     />
                     <span className="min-w-0">
-                      <span className="block truncate text-sm text-pearl">
+                      <span className="block truncate text-[0.8rem] leading-tight text-pearl sm:text-sm">
                         {c.name}
                       </span>
-                      <span className="block truncate text-xs text-mist">
+                      <span className="block truncate text-[0.68rem] leading-tight text-mist sm:text-xs">
                         {c.hint}
                       </span>
                     </span>
@@ -171,7 +226,10 @@ export function AuraSection() {
           </Reveal>
         </div>
 
-        <div className="mt-14 grid gap-8 border-t border-[var(--hairline)] pt-10 sm:grid-cols-3 sm:gap-10">
+        <div
+          id="aura-process"
+          className="mt-14 scroll-mt-[calc(var(--header-h)+0.75rem)] grid gap-8 border-t border-[var(--hairline)] pt-10 sm:grid-cols-3 sm:gap-10"
+        >
           {BLOCKS.map((block, i) => (
             <Reveal
               key={block.title}
@@ -206,30 +264,7 @@ export function AuraSection() {
             </p>
           </Reveal>
 
-          <ol className="aura-why__list mt-8 max-w-3xl">
-            {WHY_POINTS.map((point, i) => (
-              <Reveal
-                key={point.title}
-                delay={0.03 + i * 0.04}
-                as="li"
-                className="aura-why__item"
-              >
-                <span className="aura-why__num" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="text-base font-medium text-pearl sm:text-[1.05rem]">
-                    {point.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-mist text-pretty md:text-[0.95rem]">
-                    {point.text}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </ol>
-
-          <Reveal delay={0.24} className="mt-8 max-w-3xl">
+          <Reveal delay={0.08} className="mt-6 max-w-3xl">
             <p className="text-sm leading-relaxed text-pearl/85 text-pretty md:text-[0.95rem]">
               Инструмент самопознания: взглянуть на себя иначе и уделить
               внимание внутренней гармонии.
@@ -251,26 +286,9 @@ export function AuraSection() {
             </p>
           </Reveal>
 
-          <ul className="mt-8 grid gap-5 sm:grid-cols-3 sm:gap-6">
-            {DIAGNOSTICS.map((item, i) => (
-              <Reveal key={item.src} delay={0.04 + i * 0.05} as="li">
-                <figure className="aura-diag">
-                  <div className="aura-diag__frame relative aspect-[4/5] overflow-hidden bg-void/50">
-                    <Image
-                      src={item.src}
-                      alt={item.alt}
-                      fill
-                      className="object-contain object-center p-2 sm:p-3"
-                      sizes="(max-width:640px) 100vw, 33vw"
-                    />
-                  </div>
-                  <figcaption className="mt-3 text-sm text-mist">
-                    {item.caption}
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </ul>
+          <Reveal delay={0.06} className="mt-8">
+            <AuraDiagnosticsCarousel />
+          </Reveal>
         </div>
       </div>
     </section>

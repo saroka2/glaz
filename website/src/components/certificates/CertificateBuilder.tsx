@@ -420,7 +420,11 @@ export function CertificateBuilder({ config }: { config: CertificateConfig }) {
                   ) : null}
                   {STEPS[step].id === "amount" ? <AmountStep {...stepProps} /> : null}
                   {STEPS[step].id === "message" ? (
-                    <MessageStep {...stepProps} overflow={layout.messageOverflow} />
+                    <MessageStep
+                      {...stepProps}
+                      overflow={layout.messageOverflow}
+                      compactCopy={product === "aura"}
+                    />
                   ) : null}
                   {STEPS[step].id === "buyer" ? (
                     <BuyerStep {...stepProps} cities={cities} cityId={cityId} onCityChange={changeCity} />
